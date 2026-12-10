@@ -73,8 +73,29 @@ describe('regex.js', () => {
       expect(match[3]).toBe('56')
     })
 
+    it('matches comma or space separated rgb values with whitespace', () => {
+      expect('rgb(   12 , 34  ,     56)'.match(regex.rgb).slice(1)).toEqual([
+        '12',
+        '34',
+        '56'
+      ])
+      expect('rgb(12 34 56)'.match(regex.rgb).slice(1)).toEqual([
+        '12',
+        '34',
+        '56'
+      ])
+    })
+
+    it('matches decimal and percentage rgb values', () => {
+      const match = 'rgb(12.5,100%,.5%)'.match(regex.rgb)
+      expect(match[1]).toBe('12.5')
+      expect(match[2]).toBe('100%')
+      expect(match[3]).toBe('.5%')
+    })
+
     it('does not match in the wrong format', () => {
-      expect('rgb(   12 , 34  ,     56)'.match(regex.rgb)).toBe(null)
+      expect('rgb(12,34,56,0.5)'.match(regex.rgb)).toBe(null)
+      expect('rgb(12 34 56 / 50%)'.match(regex.rgb)).toBe(null)
       expect('12,34,56'.match(regex.rgb)).toBe(null)
       expect('(12,34,56)'.match(regex.rgb)).toBe(null)
       expect('rgb(aa,34,56)'.match(regex.rgb)).toBe(null)

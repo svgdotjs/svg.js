@@ -5,8 +5,9 @@ export const numberAndUnit =
 // Parse hex value
 export const hex = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i
 
-// Parse rgb value
-export const rgb = /rgb\((\d+),(\d+),(\d+)\)/
+// Parse rgb value (comma or space separated numbers or percentages)
+export const rgb =
+  /^rgb\(\s*(\d*\.?\d+%?)[\s,]+(\d*\.?\d+%?)[\s,]+(\d*\.?\d+%?)\s*\)$/
 
 // Parse reference id
 export const reference = /^(#[^\s]+)$/
@@ -21,7 +22,7 @@ export const whitespace = /\s/g
 export const isHex = /^#[a-f0-9]{3}$|^#[a-f0-9]{6}$/i
 
 // Test rgb value
-export const isRgb = /^rgb\(/
+export const isRgb = rgb
 
 // Test for blank string
 export const isBlank = /^(\s+)?$/

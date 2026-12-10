@@ -6,6 +6,16 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Added
+
+- add `resetDid()` to restart the generated id counter, so ids are reproducible in tests ([#1347](https://github.com/svgdotjs/svg.js/pull/1347))
+
+### Fixed
+
+- parse `rgb()` colors with decimal, percentage and space separated components, and leave `rgb()` colors that cannot be parsed (e.g. with alpha) untouched instead of throwing ([#1346](https://github.com/svgdotjs/svg.js/pull/1346))
+
 ## [3.2.8]
 
 ### Changed
