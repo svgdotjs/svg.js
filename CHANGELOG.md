@@ -12,9 +12,15 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 - add `resetDid()` to restart the generated id counter, so ids are reproducible in tests ([#1347](https://github.com/svgdotjs/svg.js/pull/1347))
 
+### Changed
+
+- `Queue.shift()`, `Queue.first()` and `Queue.last()` return the queue node instead of its value ([#1345](https://github.com/svgdotjs/svg.js/pull/1345))
+
 ### Fixed
 
 - parse `rgb()` colors with decimal, percentage and space separated components, and leave `rgb()` colors that cannot be parsed (e.g. with alpha) untouched instead of throwing ([#1346](https://github.com/svgdotjs/svg.js/pull/1346))
+- keep handles returned by `Animator.timeout()` cancellable after the first frame ([#1345](https://github.com/svgdotjs/svg.js/pull/1345))
+- stop a draw from looping forever when a callback cancels the last queued timeout or frame ([#1345](https://github.com/svgdotjs/svg.js/pull/1345))
 
 ## [3.2.8]
 
