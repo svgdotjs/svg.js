@@ -998,9 +998,9 @@ declare module '@svgdotjs/svg.js' {
     constructor()
 
     push(value: any): QueueParam
-    shift(): any
-    first(): number
-    last(): number
+    shift(): QueueParam | null
+    first(): QueueParam | null
+    last(): QueueParam | null
     remove(item: QueueParam): void
   }
 
