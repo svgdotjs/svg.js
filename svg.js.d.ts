@@ -1670,11 +1670,15 @@ declare module '@svgdotjs/svg.js' {
 
   // ellipse.js
   interface CircleMethods extends Shape {
-    rx(rx: number): this
+    cx(): number
+    cx(x: NumberAlias): this
+    cy(): number
+    cy(y: NumberAlias): this
+    rx(rx: NumberAlias): this
     rx(): NumberAlias
-    ry(ry: number): this
+    ry(ry: NumberAlias): this
     ry(): NumberAlias
-    radius(x: number, y?: number): this
+    radius(x: NumberAlias, y?: NumberAlias): this
   }
   class Circle extends Shape implements CircleMethods {
     constructor(node?: SVGCircleElement)
@@ -1682,22 +1686,30 @@ declare module '@svgdotjs/svg.js' {
 
     node: SVGCircleElement
 
-    rx(rx: number): this
+    cx(): number
+    cx(x: NumberAlias): this
+    cy(): number
+    cy(y: NumberAlias): this
+    rx(rx: NumberAlias): this
     rx(): NumberAlias
-    ry(ry: number): this
+    ry(ry: NumberAlias): this
     ry(): NumberAlias
-    radius(x: number, y?: number): this
+    radius(x: NumberAlias, y?: NumberAlias): this
   }
   class Ellipse extends Shape implements CircleMethods {
     node: SVGEllipseElement
     constructor(attr: EllipseAttr)
     constructor(node?: SVGEllipseElement)
 
-    rx(rx: number): this
+    cx(): number
+    cx(x: NumberAlias): this
+    cy(): number
+    cy(y: NumberAlias): this
+    rx(rx: NumberAlias): this
     rx(): NumberAlias
-    ry(ry: number): this
+    ry(ry: NumberAlias): this
     ry(): NumberAlias
-    radius(x: number, y?: number): this
+    radius(x: NumberAlias, y?: NumberAlias): this
   }
 
   interface StopProperties {
@@ -1934,7 +1946,7 @@ declare module '@svgdotjs/svg.js' {
     rx(rx: NumberAlias): this
     ry(): NumberAlias
     ry(ry: NumberAlias): this
-    radius(x: number, y?: number): this
+    radius(x: NumberAlias, y?: NumberAlias): this
   }
 
   // shape.js
@@ -1943,7 +1955,7 @@ declare module '@svgdotjs/svg.js' {
   // sugar.js
   interface StrokeData {
     color?: string
-    width?: number
+    width?: NumberAlias
     opacity?: number
     linecap?: string
     linejoin?: string
