@@ -1,4 +1,4 @@
-import { hex, isHex, isRgb, rgb, whitespace } from '../modules/core/regex.js'
+import { hex, isHex, isRgb, rgb } from '../modules/core/regex.js'
 
 function sixDigitHex(hex) {
   return hex.length === 4
@@ -232,16 +232,10 @@ export default class Color {
       Object.assign(this, values)
     } else if (typeof a === 'string') {
       if (isRgb.test(a)) {
-        const noWhitespace = a.replace(whitespace, '')
-        const match = rgb.exec(noWhitespace)
-        if (!match) {
-          throw Error("Unsupported string format, can't construct Color")
-        }
-        const [_a, _b, _c] = match
+        const [_a, _b, _c] = rgb
+          .exec(a)
           .slice(1, 4)
-          .map((v) =>
-            v.endsWith('%') ? (parseFloat(v) / 100) * 255 : parseFloat(v)
-          )
+          .map((v) => (v.endsWith('%') ? (parseFloat(v) * 255) / 100 : +v))
         Object.assign(this, { _a, _b, _c, _d: 0, space: 'rgb' })
       } else if (isHex.test(a)) {
         const hexParse = (v) => parseInt(v, 16)

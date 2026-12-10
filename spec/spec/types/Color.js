@@ -118,10 +118,11 @@ describe('Color.js', () => {
       expect(color.toHex()).toBe('#ff8000')
     })
 
-    it('throws the unsupported format error for rgb strings it cannot parse', () => {
-      expect(() => new Color('rgb(255 0 128)')).toThrowError(
-        "Unsupported string format, can't construct Color"
-      )
+    it('parses space separated rgb strings', () => {
+      const color = new Color('rgb(255 0 128)')
+      expect(color.r).toBe(255)
+      expect(color.g).toBe(0)
+      expect(color.b).toBe(128)
     })
 
     it('correclty parses a 3 digit hex string', () => {
@@ -433,11 +434,16 @@ describe('Color.js', () => {
 
       it('returns true if a given string is a color - rgb', () => {
         expect(Color.test('rgb(1,2,3)')).toBe(true)
+        expect(Color.test('rgb( 255 , 0 , 128 )')).toBe(true)
+        expect(Color.test('rgb(255 0 128)')).toBe(true)
+        expect(Color.test('rgb(50%, 12.5, 0)')).toBe(true)
       })
 
       it('returns false if a given string is a not a color', () => {
         expect(Color.test('#1234')).toBe(false)
         expect(Color.test('#Hallo Welt')).toBe(false)
+        expect(Color.test('rgb(255 0 128 / 50%)')).toBe(false)
+        expect(Color.test('rgb(var(--red), 0, 0)')).toBe(false)
       })
     })
 
