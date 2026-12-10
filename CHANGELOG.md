@@ -6,7 +6,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
-## [Unreleased]
+## [3.2.9]
 
 ### Added
 
@@ -1139,6 +1139,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 <!-- Headings above link to the releases listed here -->
 
+[3.2.9]: https://github.com/svgdotjs/svg.js/releases/tag/3.2.9
 [3.2.8]: https://github.com/svgdotjs/svg.js/releases/tag/3.2.8
 [3.2.7]: https://github.com/svgdotjs/svg.js/releases/tag/3.2.7
 [3.2.6]: https://github.com/svgdotjs/svg.js/releases/tag/3.2.6
