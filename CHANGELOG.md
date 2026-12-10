@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Added
+
+- add `resetDid()` to restart the generated id counter, so ids are reproducible in tests ([#1347](https://github.com/svgdotjs/svg.js/pull/1347))
+
 ## [3.2.8]
 
 ### Changed
