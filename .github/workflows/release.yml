@@ -1,0 +1,76 @@
+name: Release
+
+# Manual trigger: pick the version, everything else is automatic.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'patch, minor, major or an explicit version like 3.3.0'
+        required: true
+        default: patch
+
+permissions:
+  contents: write # push the release commit + tag, create the release
+  id-token: write # npm trusted publishing (OIDC), no token needed
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - run: pnpm install --frozen-lockfile
+
+      # preversion fails if CHANGELOG.md has nothing under [Unreleased],
+      # version moves those entries to the new version in the release commit
+      - name: Bump the version, update the changelog, commit and tag it
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          pnpm version '${{ inputs.version }}' -m 'release %s' --tag-version-prefix=''
+
+      # Staged, not published: the tarball lands in npm's staging area and only
+      # goes live once a maintainer approves it with 2FA. A compromised CI run
+      # cannot make anything public on its own.
+      # prepublishOnly runs every check (format, lint, package, svgdom and
+      # browser tests) and builds dist/ from the tagged state
+      - name: Stage the release on npm
+        run: pnpm stage publish
+
+      - name: Push the release commit and the tag
+        run: git push --follow-tags
+
+      - name: Create the github release with the zip attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          pnpm zip
+          node .github/scripts/changelog.mjs notes "$version" > notes.md
+          gh release create "$version" --title "Release $version" --notes-file notes.md dist/svg.js.zip
+
+      - name: Say how to approve it
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          name=$(node -p 'require("./package.json").name')
+          {
+            echo "### Staged on npm, waiting for approval"
+            echo
+            echo '```bash'
+            echo "pnpm stage list $name"
+            echo "pnpm stage download <stage-id>   # inspect the tarball"
+            echo "pnpm stage approve <stage-id>    # 2FA, this makes $version live"
+            echo "pnpm stage reject <stage-id>"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

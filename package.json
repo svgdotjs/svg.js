@@ -1,7 +1,7 @@
 {
   "name": "@svgdotjs/svg.js",
   "version": "3.2.8",
-  "packageManager": "pnpm@11.13.0",
+  "packageManager": "pnpm@11.26.0",
   "type": "module",
   "description": "A lightweight library for manipulating and animating SVG.",
   "url": "https://svgjs.dev/",
@@ -78,6 +78,8 @@
     "test:svgdom": "node ./spec/runSVGDomTest.js",
     "test:package": "node ./spec/package/package-contract.mjs",
     "zip": "zip -j dist/svg.js.zip -- LICENSE.txt README.md CHANGELOG.md dist/svg.js dist/svg.js.map dist/svg.min.js dist/svg.min.js.map dist/polyfillsIE.js",
+    "preversion": "node .github/scripts/changelog.mjs check",
+    "version": "node .github/scripts/changelog.mjs release && git add CHANGELOG.md",
     "prepublishOnly": "pnpm format:check && pnpm lint && pnpm test:package && pnpm test:svgdom && pnpm test",
     "postpublish": "pnpm zip"
   },
