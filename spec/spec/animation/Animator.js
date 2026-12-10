@@ -83,24 +83,21 @@ describe('Animator.js', () => {
       const id = Animator.timeout(() => {}, 100)
       jasmine.RequestAnimationFrame.tick(50)
 
-      expect(Animator.timeouts._first).toBe(id)
+      expect(Animator.timeouts.first()).toBe(id)
     })
 
     it('does not loop infinitely when an earlier callback cancels the last timeout in the batch', () => {
       let t3
-      let shifts = 0
-      const maxShifts = 10
-      const originalShiftNode = Animator.timeouts.shiftNode.bind(
-        Animator.timeouts
-      )
+      let pushes = 0
+      const push = Animator.timeouts.push.bind(Animator.timeouts)
 
-      spyOn(Animator.timeouts, 'shiftNode').and.callFake(() => {
-        if (++shifts > maxShifts) {
-          throw new Error(
-            'Timeout processing exceeded maximum expected iterations'
-          )
+      // Pending timeouts are pushed back to the end of the queue. Without an
+      // end of the batch that never stops
+      spyOn(Animator.timeouts, 'push').and.callFake((node) => {
+        if (++pushes > 10) {
+          throw new Error('Timeout processing does not terminate')
         }
-        return originalShiftNode()
+        return push(node)
       })
 
       const t1Spy = jasmine.createSpy('t1').and.callFake(() => {
@@ -115,7 +112,6 @@ describe('Animator.js', () => {
 
       jasmine.RequestAnimationFrame.tick(1)
 
-      expect(shifts).toBeLessThanOrEqual(maxShifts)
       expect(t1Spy).toHaveBeenCalled()
       expect(t2Spy).not.toHaveBeenCalled()
       expect(t3Spy).not.toHaveBeenCalled()
@@ -138,6 +134,25 @@ describe('Animator.js', () => {
   })
 
   describe('cancelFrame()', () => {
+    it('does not loop infinitely when a frame cancels the last frame and requests a new one', () => {
+      let runs = 0
+      let last = null
+      const loop = () => {
+        if (++runs > 10) throw new Error('frame ran more than once per draw')
+        Animator.cancelFrame(last)
+        Animator.frame(loop)
+      }
+
+      Animator.frame(loop)
+      last = Animator.frame(() => {})
+
+      jasmine.RequestAnimationFrame.tick()
+      expect(runs).toBe(1)
+
+      jasmine.RequestAnimationFrame.tick()
+      expect(runs).toBe(2)
+    })
+
     it('cancels a single frame which was created with frame()', () => {
       var spy = jasmine.createSpy('tester')
 

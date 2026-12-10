@@ -1,6 +1,12 @@
 import { globals } from '../utils/window.js'
 import Queue from './Queue.js'
 
+// Mark the end of the work queued before a draw. Work queued while drawing
+// lands behind the marker and waits for the next frame. Nobody else holds
+// these nodes, so no callback can cancel them and end the loop early (or never)
+const timeoutsEnd = { prev: null, next: null }
+const framesEnd = { prev: null, next: null }
+
 const Animator = {
   nextDraw: null,
   frames: new Queue(),
@@ -62,37 +68,35 @@ const Animator = {
   },
 
   _draw(now) {
-    let sentinel = null
-
     try {
-      let node = null
-      sentinel = Animator.timeouts._first ? Animator.timeouts.push({}) : null
-
-      while ((node = Animator.timeouts.shiftNode())) {
-        if (node === sentinel) break
-
-        if (now >= node.value.time) {
-          node.value.run()
+      // Run all the timeouts we can run, if they are not ready yet, add them
+      // to the end of the queue immediately! (bad timeouts!!! [sarcasm])
+      let nextTimeout = null
+      Animator.timeouts.push(timeoutsEnd)
+      while ((nextTimeout = Animator.timeouts.shift()) !== timeoutsEnd) {
+        // Run the timeout if its time, or push it to the end
+        if (now >= nextTimeout.value.time) {
+          nextTimeout.value.run()
         } else {
-          Animator.timeouts.push(node)
+          Animator.timeouts.push(nextTimeout)
         }
       }
 
       // Run all of the animation frames
       let nextFrame = null
-      const lastFrame = Animator.frames.last()
-      while (nextFrame !== lastFrame && (nextFrame = Animator.frames.shift())) {
-        nextFrame.run(now)
+      Animator.frames.push(framesEnd)
+      while ((nextFrame = Animator.frames.shift()) !== framesEnd) {
+        nextFrame.value.run(now)
       }
 
       let nextImmediate = null
       while ((nextImmediate = Animator.immediates.shift())) {
-        nextImmediate()
+        nextImmediate.value()
       }
     } finally {
-      if (sentinel) {
-        Animator.timeouts.remove(sentinel)
-      }
+      // Removing a marker that is not in the queue anymore does nothing
+      Animator.timeouts.remove(timeoutsEnd)
+      Animator.frames.remove(framesEnd)
 
       // Callback errors intentionally propagate. Always restore the scheduler
       // first so queued work can continue on a later frame.
