@@ -21,6 +21,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 - parse `rgb()` colors with decimal, percentage and space separated components, and leave `rgb()` colors that cannot be parsed (e.g. with alpha) untouched instead of throwing ([#1346](https://github.com/svgdotjs/svg.js/pull/1346))
 - keep handles returned by `Animator.timeout()` cancellable after the first frame ([#1345](https://github.com/svgdotjs/svg.js/pull/1345))
 - stop a draw from looping forever when a callback cancels the last queued timeout or frame ([#1345](https://github.com/svgdotjs/svg.js/pull/1345))
+- accept lengths with units in the TypeScript declarations of `cx()`, `cy()`, `rx()`, `ry()` and `radius()` on circles and ellipses, `radius()` on rects and the stroke `width` ([#1348](https://github.com/svgdotjs/svg.js/pull/1348))
 
 ## [3.2.8]
 
