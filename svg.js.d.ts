@@ -1522,9 +1522,9 @@ declare module '@svgdotjs/svg.js' {
     clone(deep?: boolean, assignNewIds?: boolean): this
     ctm(): Matrix
     cx(): number
-    cx(x: NumberAlias): this
+    cx(x: number): this
     cy(): number
-    cy(y: NumberAlias): this
+    cy(y: number): this
     data(name: string, value: any, sustain?: boolean): this
     data(name: string): any
     data(val: object): this
@@ -1669,11 +1669,15 @@ declare module '@svgdotjs/svg.js' {
 
   // ellipse.js
   interface CircleMethods extends Shape {
-    rx(rx: number): this
+    cx(): number
+    cx(x: NumberAlias): this
+    cy(): number
+    cy(y: NumberAlias): this
+    rx(rx: NumberAlias): this
     rx(): NumberAlias
-    ry(ry: number): this
+    ry(ry: NumberAlias): this
     ry(): NumberAlias
-    radius(x: number, y?: number): this
+    radius(x: NumberAlias, y?: NumberAlias): this
   }
   class Circle extends Shape implements CircleMethods {
     constructor(node?: SVGCircleElement)
@@ -1681,22 +1685,30 @@ declare module '@svgdotjs/svg.js' {
 
     node: SVGCircleElement
 
-    rx(rx: number): this
+    cx(): number
+    cx(x: NumberAlias): this
+    cy(): number
+    cy(y: NumberAlias): this
+    rx(rx: NumberAlias): this
     rx(): NumberAlias
-    ry(ry: number): this
+    ry(ry: NumberAlias): this
     ry(): NumberAlias
-    radius(x: number, y?: number): this
+    radius(x: NumberAlias, y?: NumberAlias): this
   }
   class Ellipse extends Shape implements CircleMethods {
     node: SVGEllipseElement
     constructor(attr: EllipseAttr)
     constructor(node?: SVGEllipseElement)
 
-    rx(rx: number): this
+    cx(): number
+    cx(x: NumberAlias): this
+    cy(): number
+    cy(y: NumberAlias): this
+    rx(rx: NumberAlias): this
     rx(): NumberAlias
-    ry(ry: number): this
+    ry(ry: NumberAlias): this
     ry(): NumberAlias
-    radius(x: number, y?: number): this
+    radius(x: NumberAlias, y?: NumberAlias): this
   }
 
   interface StopProperties {
