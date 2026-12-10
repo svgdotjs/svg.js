@@ -32,6 +32,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Ubuntu blocks the unprivileged user namespaces that Chrome's sandbox
+      # needs, so the browser tests could not start Chrome
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       # preversion fails if CHANGELOG.md has nothing under [Unreleased],
       # version moves those entries to the new version in the release commit
       - name: Bump the version, update the changelog, commit and tag it
