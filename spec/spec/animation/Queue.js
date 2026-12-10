@@ -9,12 +9,12 @@ describe('Queue.js', function () {
       expect(queue.first()).toEqual(null)
     })
 
-    it('returns the first value in the queue', function () {
+    it('returns the first node in the queue', function () {
       var queue = new Queue()
       queue.push(1)
-      expect(queue.first()).toBe(1)
+      expect(queue.first().value).toBe(1)
       queue.push(2)
-      expect(queue.first()).toBe(1)
+      expect(queue.first().value).toBe(1)
     })
   })
 
@@ -24,12 +24,12 @@ describe('Queue.js', function () {
       expect(queue.last()).toEqual(null)
     })
 
-    it('returns the last value added', function () {
+    it('returns the last node added', function () {
       var queue = new Queue()
       queue.push(1)
-      expect(queue.last()).toBe(1)
+      expect(queue.last().value).toBe(1)
       queue.push(2)
-      expect(queue.last()).toBe(2)
+      expect(queue.last().value).toBe(2)
     })
   })
 
@@ -40,8 +40,8 @@ describe('Queue.js', function () {
       queue.push(2)
       queue.push(3)
 
-      expect(queue.first()).toBe(1)
-      expect(queue.last()).toBe(3)
+      expect(queue.first().value).toBe(1)
+      expect(queue.last().value).toBe(3)
     })
 
     it('adds an item to the end of the queue', function () {
@@ -52,8 +52,8 @@ describe('Queue.js', function () {
       queue.remove(item)
       queue.push(item)
 
-      expect(queue.first()).toBe(1)
-      expect(queue.last()).toBe(2)
+      expect(queue.first().value).toBe(1)
+      expect(queue.last().value).toBe(2)
     })
   })
 
@@ -66,8 +66,8 @@ describe('Queue.js', function () {
 
       queue.remove(item)
 
-      expect(queue.last()).toBe(2)
-      expect(queue.first()).toBe(1)
+      expect(queue.last().value).toBe(2)
+      expect(queue.first().value).toBe(1)
     })
 
     it('removes the given item from the queue', function () {
@@ -78,8 +78,8 @@ describe('Queue.js', function () {
 
       queue.remove(item)
 
-      expect(queue.last()).toBe(3)
-      expect(queue.first()).toBe(2)
+      expect(queue.last().value).toBe(3)
+      expect(queue.first().value).toBe(2)
     })
   })
 
@@ -90,18 +90,35 @@ describe('Queue.js', function () {
       expect(val).toBeFalsy()
     })
 
-    it('returns the first item of the queue and removes it', function () {
+    it('returns the first node of the queue and removes it', function () {
       var queue = new Queue()
-      queue.push(1)
+      var item = queue.push(1)
       queue.push(2)
       queue.push(3)
 
-      var val = queue.shift()
+      var node = queue.shift()
 
-      expect(queue.last()).toBe(3)
-      expect(queue.first()).toBe(2)
+      expect(queue.last().value).toBe(3)
+      expect(queue.first().value).toBe(2)
 
-      expect(val).toBe(1)
+      expect(node).toBe(item)
+      expect(node.value).toBe(1)
+      expect(node.next).toBeNull()
+    })
+
+    it('returns a node that can be pushed again', function () {
+      var queue = new Queue()
+      var item = queue.push(1)
+      queue.push(2)
+
+      queue.push(queue.shift())
+
+      expect(queue.first().value).toBe(2)
+      expect(queue.last().value).toBe(1)
+
+      queue.remove(item)
+      expect(queue.first().value).toBe(2)
+      expect(queue.last().value).toBe(2)
     })
   })
 })

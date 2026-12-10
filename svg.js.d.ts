@@ -72,6 +72,7 @@ declare module '@svgdotjs/svg.js' {
   type SVGClass<T = any> = new (...args: any[]) => T
 
   function eid(name: string): string
+  function resetDid(): void
   function create(name: string): SVGElement
   function create(
     name: string,
@@ -997,9 +998,9 @@ declare module '@svgdotjs/svg.js' {
     constructor()
 
     push(value: any): QueueParam
-    shift(): any
-    first(): number
-    last(): number
+    shift(): QueueParam | null
+    first(): QueueParam | null
+    last(): QueueParam | null
     remove(item: QueueParam): void
   }
 

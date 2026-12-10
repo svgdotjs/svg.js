@@ -6,12 +6,12 @@ export default class Queue {
 
   // Shows us the first item in the list
   first() {
-    return this._first && this._first.value
+    return this._first
   }
 
   // Shows us the last item in the list
   last() {
-    return this._last && this._last.value
+    return this._last
   }
 
   push(value) {
@@ -57,6 +57,9 @@ export default class Queue {
     this._first = remove.next
     if (this._first) this._first.prev = null
     this._last = this._first ? this._last : null
-    return remove.value
+
+    // Invalidate item so it can be pushed again
+    remove.next = null
+    return remove
   }
 }
