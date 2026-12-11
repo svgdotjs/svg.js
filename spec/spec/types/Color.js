@@ -125,6 +125,14 @@ describe('Color.js', () => {
       expect(color.b).toBe(128)
     })
 
+    it('rejects long malformed rgb strings in linear time', () => {
+      const digits = '1'.repeat(400)
+      const start = performance.now()
+      expect(Color.isColor(`rgb(${digits},${digits},${digits}x`)).toBe(false)
+      expect(Color.isColor(`rgb(${digits} ${digits} ${digits}`)).toBe(false)
+      expect(performance.now() - start).toBeLessThan(100)
+    })
+
     it('correclty parses a 3 digit hex string', () => {
       color = new Color('#f06')
       expect(color.r).toBe(255)

@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- parse `rgb()` colors in linear time, a long malformed `rgb()` string could block for seconds (ReDoS)
+
 ## [3.2.9]
 
 ### Added

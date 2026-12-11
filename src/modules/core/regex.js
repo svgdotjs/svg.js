@@ -5,9 +5,10 @@ export const numberAndUnit =
 // Parse hex value
 export const hex = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i
 
-// Parse rgb value (comma or space separated numbers or percentages)
+// Parse rgb value (comma or space separated numbers or percentages).
+// Each number can only be matched one way, so failing inputs fail fast (no ReDoS)
 export const rgb =
-  /^rgb\(\s*(\d*\.?\d+%?)[\s,]+(\d*\.?\d+%?)[\s,]+(\d*\.?\d+%?)\s*\)$/
+  /^rgb\(\s*(\d+(?:\.\d+)?%?|\.\d+%?)[\s,]+(\d+(?:\.\d+)?%?|\.\d+%?)[\s,]+(\d+(?:\.\d+)?%?|\.\d+%?)\s*\)$/
 
 // Parse reference id
 export const reference = /^(#[^\s]+)$/
