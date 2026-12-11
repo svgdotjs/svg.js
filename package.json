@@ -1,6 +1,6 @@
 {
   "name": "@svgdotjs/svg.js",
-  "version": "3.2.9",
+  "version": "3.2.10",
   "packageManager": "pnpm@11.26.0",
   "type": "module",
   "description": "A lightweight library for manipulating and animating SVG.",
