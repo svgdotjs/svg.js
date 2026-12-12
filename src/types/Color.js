@@ -267,10 +267,16 @@ export default class Color {
     // Get the xyz color
     const { x, y, z } = this.xyz()
 
+    // Apply the nonlinear function to the values relative to the D65 white point
+    const f = (v) => (v > 0.008856 ? Math.pow(v, 1 / 3) : 7.787 * v + 16 / 116)
+    const fx = f(x / 0.95047)
+    const fy = f(y / 1.0)
+    const fz = f(z / 1.08883)
+
     // Get the lab components
-    const l = 116 * y - 16
-    const a = 500 * (x - y)
-    const b = 200 * (y - z)
+    const l = 116 * fy - 16
+    const a = 500 * (fx - fy)
+    const b = 200 * (fy - fz)
 
     // Construct and return a new color
     const color = new Color(l, a, b, 'lab')
@@ -417,15 +423,10 @@ export default class Color {
     const gL = g > 0.04045 ? Math.pow((g + 0.055) / 1.055, 2.4) : g / 12.92
     const bL = b > 0.04045 ? Math.pow((b + 0.055) / 1.055, 2.4) : b / 12.92
 
-    // Convert to the xyz color space without bounding the values
-    const xU = (rL * 0.4124 + gL * 0.3576 + bL * 0.1805) / 0.95047
-    const yU = (rL * 0.2126 + gL * 0.7152 + bL * 0.0722) / 1.0
-    const zU = (rL * 0.0193 + gL * 0.1192 + bL * 0.9505) / 1.08883
-
-    // Get the proper xyz values by applying the bounding
-    const x = xU > 0.008856 ? Math.pow(xU, 1 / 3) : 7.787 * xU + 16 / 116
-    const y = yU > 0.008856 ? Math.pow(yU, 1 / 3) : 7.787 * yU + 16 / 116
-    const z = zU > 0.008856 ? Math.pow(zU, 1 / 3) : 7.787 * zU + 16 / 116
+    // Convert to the xyz color space (D65 white point, y of white is 1)
+    const x = rL * 0.4124 + gL * 0.3576 + bL * 0.1805
+    const y = rL * 0.2126 + gL * 0.7152 + bL * 0.0722
+    const z = rL * 0.0193 + gL * 0.1192 + bL * 0.9505
 
     // Make and return the color
     const color = new Color(x, y, z, 'xyz')
