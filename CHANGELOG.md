@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- return CIE XYZ values from `Color.xyz()` instead of the Lab intermediate values, so xyz colors convert back to rgb correctly ([#1349](https://github.com/svgdotjs/svg.js/pull/1349))
+
 ## [3.2.10]
 
 ### Fixed
