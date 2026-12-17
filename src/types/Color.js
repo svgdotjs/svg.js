@@ -269,14 +269,14 @@ export default class Color {
 
     // Apply the nonlinear function to the values relative to the D65 white point
     const f = (v) => (v > 0.008856 ? Math.pow(v, 1 / 3) : 7.787 * v + 16 / 116)
-    const fx = f(x / 0.95047)
-    const fy = f(y / 1.0)
-    const fz = f(z / 1.08883)
+    const xL = f(x / 0.95047)
+    const yL = f(y / 1.0)
+    const zL = f(z / 1.08883)
 
     // Get the lab components
-    const l = 116 * fy - 16
-    const a = 500 * (fx - fy)
-    const b = 200 * (fy - fz)
+    const l = 116 * yL - 16
+    const a = 500 * (xL - yL)
+    const b = 200 * (yL - zL)
 
     // Construct and return a new color
     const color = new Color(l, a, b, 'lab')
