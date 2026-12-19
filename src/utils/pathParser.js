@@ -172,6 +172,9 @@ export function pathParser(d, toAbsolute = true) {
 
   while (((parser.lastToken = token), (token = d.charAt(index++)))) {
     if (!parser.inSegment) {
+      if (pathDelimiters.has(token)) {
+        continue
+      }
       if (startNewSegment(parser, token)) {
         continue
       }

@@ -166,5 +166,29 @@ describe('pathParser.js', () => {
         ['L', 50, 100]
       ])
     })
+
+    it('ignores leading, trailing, and inter-segment delimiters', () => {
+      expect(pathParser('   ')).toEqual([])
+      expect(pathParser('\n\t M 10 20 L 30 40 \n')).toEqual([
+        ['M', 10, 20],
+        ['L', 30, 40]
+      ])
+      expect(pathParser('M 0 0 L 10 10  L 20 20')).toEqual([
+        ['M', 0, 0],
+        ['L', 10, 10],
+        ['L', 20, 20]
+      ])
+      expect(pathParser('M 0 0, L 10 10 , 20 20  Z')).toEqual([
+        ['M', 0, 0],
+        ['L', 10, 10],
+        ['L', 20, 20],
+        ['Z']
+      ])
+      expect(pathParser('M 0 0 Z  \n  M 10 20')).toEqual([
+        ['M', 0, 0],
+        ['Z'],
+        ['M', 10, 20]
+      ])
+    })
   })
 })
