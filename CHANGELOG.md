@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- `runner.position(p)` now seeks to `p` on a runner that is not swinging; it used to seek to `1 - p`, and swinging runners that were also reversed were wrong too
+
 ## [3.2.11]
 
 ### Fixed
