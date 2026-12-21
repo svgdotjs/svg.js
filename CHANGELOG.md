@@ -11,6 +11,8 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 ### Fixed
 
 - parse paths with leading whitespace or more than one delimiter between segments, e.g. paths spanning multiple lines, instead of throwing ([#1350](https://github.com/svgdotjs/svg.js/pull/1350))
+- seek `runner.position(p)` to `p` instead of `1 - p` on runners that do not swing and on reversed swinging runners ([#1351](https://github.com/svgdotjs/svg.js/pull/1351))
+- let `runner.position(p)` seek back into the last loop of a finished runner ([#1351](https://github.com/svgdotjs/svg.js/pull/1351))
 
 ## [3.2.11]
 

@@ -267,10 +267,14 @@ export default class Runner extends EventTarget {
     }
 
     // Work out the loops done and add the position to the loops done
-    const loopsDone = Math.floor(this.loops())
-    const swingForward = s && loopsDone % 2 === 0
-    const forwards = (swingForward && !r) || (r && swingForward)
-    position = loopsDone + (forwards ? p : 1 - p)
+    // A finished runner has all loops done but is still in its last one
+    const loopsDone = Math.min(Math.floor(this.loops()), t - 1)
+
+    // A loop runs backwards when it is a swinging return trip or the runner is
+    // reversed, but not when both apply because they cancel out
+    const swinging = s && loopsDone % 2 === 1
+    const backwards = (swinging && !r) || (!swinging && r)
+    position = loopsDone + (backwards ? 1 - p : p)
     return this.loops(position)
   }
 

@@ -696,6 +696,59 @@ describe('Runner.js', () => {
         expect(spy).toHaveBeenCalledWith(0.5)
       })
 
+      it('sets the position of a runner that is not swinging', () => {
+        var spy = createSpy('stepper')
+        var runner = new Runner(1000).queue(null, spy)
+
+        expect(runner.position(0.3).position()).toBe(0.3)
+        expect(spy).toHaveBeenCalledWith(0.3)
+      })
+
+      it('sets the position of a reversed runner', () => {
+        var spy = createSpy('stepper')
+        var runner = new Runner(1000).reverse(true).queue(null, spy)
+
+        expect(runner.position(0.3).position()).toBeCloseTo(0.3)
+        expect(spy.calls.mostRecent().args[0]).toBeCloseTo(0.3)
+      })
+
+      it('sets the position of a reversed swinging runner', () => {
+        var spy = createSpy('stepper')
+        var runner = new Runner(1000)
+          .loop(5, true)
+          .reverse(true)
+          .queue(null, spy)
+
+        // The first loop of a reversed swing runs backwards, the second forwards
+        expect(runner.position(0.3).position()).toBeCloseTo(0.3)
+        runner.step(1000)
+        expect(runner.position(0.3).position()).toBeCloseTo(0.3)
+        expect(spy.calls.mostRecent().args[0]).toBeCloseTo(0.3)
+      })
+
+      it('accepts falsy and truthy values as reverse state', () => {
+        var runner = new Runner(1000).loop(5, true).reverse(0)
+        expect(runner.position(0.3).position()).toBeCloseTo(0.3)
+
+        runner.reverse(1).step(1000)
+        expect(runner.position(0.3).position()).toBeCloseTo(0.3)
+      })
+
+      it('seeks back into the last loop of a finished runner', () => {
+        var runner = new Runner(1000)
+        runner.step(1000)
+        expect(runner.done).toBe(true)
+
+        expect(runner.position(0.3).position()).toBe(0.3)
+        expect(runner.time()).toBe(300)
+        expect(runner.done).toBe(false)
+
+        runner = new Runner(1000).loop(2, true, 100)
+        runner.finish()
+        expect(runner.position(0.3).position()).toBeCloseTo(0.3)
+        expect(runner.time()).toBeCloseTo(1800)
+      })
+
       it('sets the position of a runner in a loop', () => {
         var spy = createSpy('stepper')
         var runner = new Runner(1000).loop(5, true, 100).queue(null, spy)
