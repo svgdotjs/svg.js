@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- parse paths with leading whitespace or more than one delimiter between segments, e.g. paths spanning multiple lines, instead of throwing ([#1350](https://github.com/svgdotjs/svg.js/pull/1350))
+
 ## [3.2.11]
 
 ### Fixed
