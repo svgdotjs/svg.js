@@ -6,6 +6,7 @@ import {
   Ease,
   Controller,
   Spring,
+  PID,
   SVG,
   Timeline,
   Rect,
@@ -1441,6 +1442,57 @@ describe('Runner.js', () => {
 
           expect(element.css('opacity')).toBe('1')
           expect(element.css('fill-opacity')).toBe('1')
+        })
+
+        for (const [name, Stepper] of [
+          ['Spring', Spring],
+          ['PID', PID]
+        ]) {
+          it(`animates attr and css with a ${name} controller`, () => {
+            const element = new Rect().move(0, 0)
+            const runner = new Runner(new Stepper()).element(element)
+            runner.attr('x', 100).css('opacity', 0.5)
+            for (let i = 0; i < 500; i++) runner.step(16)
+
+            expect(element.x()).toBe(100)
+            expect(element.css('opacity')).toBe('0.5')
+            expect(runner.done).toBe(true)
+          })
+
+          it(`adds attributes to a running ${name} controller`, () => {
+            const element = new Rect().move(0, 0)
+            const runner = new Runner(new Stepper()).element(element)
+            runner.attr('y', 100)
+            runner.step(16)
+            runner.attr('width', 50)
+            for (let i = 0; i < 500; i++) runner.step(16)
+
+            expect(element.y()).toBe(100)
+            expect(element.width()).toBe(50)
+            expect(runner.done).toBe(true)
+          })
+        }
+
+        it('animates attr with a custom controller function', () => {
+          const element = new Rect().move(0, 0)
+          const runner = new Runner((current, target, dt, c) => {
+            c.done = true
+            return target
+          }).element(element)
+          runner.attr('x', 100).step(16)
+
+          expect(element.x()).toBe(100)
+          expect(runner.done).toBe(true)
+        })
+
+        it('ends at the target when a list value changes length', () => {
+          const element = new Rect().attr('stroke-dasharray', 'none')
+          const runner = new Runner(100).element(element)
+          runner.attr({ 'stroke-dasharray': '10 20', 'stroke-width': 5 })
+          runner.step(100)
+
+          expect(element.attr('stroke-dasharray')).toBe('10 20')
+          expect(element.attr('stroke-width')).toBe(5)
         })
 
         it('it also works when the object contains other morphable values', () => {

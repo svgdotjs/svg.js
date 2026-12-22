@@ -11,6 +11,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 ### Fixed
 
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
+- animate `attr()` and `css()` with `Spring`, `PID` and other controllers instead of throwing
 
 ## [3.2.12]
 
