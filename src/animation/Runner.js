@@ -794,6 +794,9 @@ extend(Runner, {
         // Merge in new attributes
         Object.assign(mergedToAttrs, newToAttrs)
 
+        // The stepper state holds one entry per value, so new keys need new state
+        if (differences.length) morpher._context = null
+
         // Change morpher target
         morpher.to(mergedToAttrs)
 

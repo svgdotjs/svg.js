@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- animate `attr()` and `css()` with `Spring`, `PID` and other controllers instead of throwing
+
 ## [3.2.12]
 
 ### Fixed
