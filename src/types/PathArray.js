@@ -2,6 +2,7 @@ import SVGArray from './SVGArray.js'
 import parser from '../modules/core/parser.js'
 import Box from './Box.js'
 import { pathParser } from '../utils/pathParser.js'
+import { degrees, radians } from '../utils/utils.js'
 
 function arrayToString(a) {
   let s = ''
@@ -38,6 +39,38 @@ function arrayToString(a) {
   }
 
   return s + ' '
+}
+
+// Scale the ellipse of an arc along the x and y axis. If it is rotated,
+// the result is an ellipse with other radii and another rotation
+function scaleArc(rx, ry, rotation, scaleX, scaleY) {
+  // The axes of the ellipse stay on the axes of the coordinate system
+  // or the ellipse only changes its size
+  if (rotation % 180 === 0 || scaleX === scaleY || !rx || !ry) {
+    return [rx * scaleX, ry * scaleY, rotation]
+  }
+
+  // Matrix which turns the unit circle into the scaled ellipse
+  const theta = radians(rotation)
+  const a = scaleX * rx * Math.cos(theta)
+  const b = scaleY * rx * Math.sin(theta)
+  const c = -scaleX * ry * Math.sin(theta)
+  const d = scaleY * ry * Math.cos(theta)
+
+  // The radii are its singular values
+  const xx = a * a + c * c
+  const xy = a * b + c * d
+  const yy = b * b + d * d
+  const mean = (xx + yy) / 2
+  const diff = Math.sqrt(((xx - yy) / 2) ** 2 + xy ** 2)
+  const major = Math.sqrt(mean + diff)
+
+  return [
+    major,
+    // the product of the radii is the determinant
+    Math.abs(a * d - b * c) / major,
+    degrees(Math.atan2(2 * xy, xx - yy) / 2)
+  ]
 }
 
 export default class PathArray extends SVGArray {
@@ -130,9 +163,17 @@ export default class PathArray extends SVGArray {
           this[i][6] = ((this[i][6] - box.y) * height) / box.height + box.y
         }
       } else if (l === 'A') {
-        // resize radii
-        this[i][1] = (this[i][1] * width) / box.width
-        this[i][2] = (this[i][2] * height) / box.height
+        // resize radii and adjust the rotation
+        const [rx, ry, rotation] = scaleArc(
+          this[i][1],
+          this[i][2],
+          this[i][3],
+          width / box.width,
+          height / box.height
+        )
+        this[i][1] = rx
+        this[i][2] = ry
+        this[i][3] = rotation
 
         // move position values
         this[i][6] = ((this[i][6] - box.x) * width) / box.width + box.x

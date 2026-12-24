@@ -86,6 +86,35 @@ describe('PathArray.js', () => {
         }
       }
     })
+
+    describe('with a rotated arc', () => {
+      const resizeArc = (rotation, width, height) => {
+        const path = new PathArray(`M0 50A50 20 ${rotation} 0 1 40 50`)
+        spyOn(path, 'bbox').and.returnValue(new Box(0, 0, 40, 100))
+        return path.size(width, height)[1]
+      }
+
+      const expectArc = (arc, expected) => {
+        expect(arc.shift()).toBe('A')
+        arc.forEach((v, i) => expect(v).toBeCloseTo(expected[i]))
+      }
+
+      it('scales the radii along the axes they lie on', () => {
+        expectArc(resizeArc(90, 80, 100), [50, 40, 90, 0, 1, 80, 50])
+        expectArc(resizeArc(90, 40, 200), [100, 20, 90, 0, 1, 40, 100])
+      })
+
+      it('changes the rotation when the ellipse is stretched', () => {
+        expectArc(
+          resizeArc(45, 80, 100),
+          [81.5374, 24.5286, 21.9975, 0, 1, 80, 50]
+        )
+      })
+
+      it('keeps the rotation when both axes are scaled equally', () => {
+        expectArc(resizeArc(30, 80, 200), [100, 40, 30, 0, 1, 80, 100])
+      })
+    })
   })
 
   describe('bbox()', () => {

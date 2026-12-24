@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- keep the shape of rotated arcs when a path is resized to other proportions
+
 ## [3.2.12]
 
 ### Fixed
