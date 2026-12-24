@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- round percent values of `SVG.Number` instead of cutting them, so `29%` is no longer written as `28.999999%`, and write values above `2147%` correctly
+
 ## [3.2.12]
 
 ### Fixed
