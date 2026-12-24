@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- take the x values of the control points into account in `easing.bezier()`, so it eases like `cubic-bezier()` in css. Existing animations that use it will ease differently
+
 ## [3.2.12]
 
 ### Fixed

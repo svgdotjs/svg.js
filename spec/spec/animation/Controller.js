@@ -57,6 +57,35 @@ describe('Controller.js', () => {
         expect(b5(0.5)).toBe(-1)
       })
 
+      it('eases like the css function with the same arguments', () => {
+        // Values of cubic-bezier() with the arguments of these css keywords
+        const cssValues = {
+          ease: [[0.25, 0.1, 0.25, 1], 0.408512, 0.802403, 0.960459],
+          'ease-in': [[0.42, 0, 1, 1], 0.093465, 0.315357, 0.621862],
+          'ease-out': [[0, 0, 0.58, 1], 0.378138, 0.684643, 0.906535],
+          'ease-in-out': [[0.42, 0, 0.58, 1], 0.129162, 0.5, 0.870838]
+        }
+
+        for (const name in cssValues) {
+          const [args, ...values] = cssValues[name]
+          const eased = [0.25, 0.5, 0.75].map(easing.bezier(...args))
+          eased.forEach((v, i) => expect(v).toBeCloseTo(values[i], 5))
+        }
+      })
+
+      it('is linear when both control points are on the diagonal', () => {
+        for (const args of [
+          [0, 0, 1, 1],
+          [0.25, 0.25, 0.75, 0.75],
+          [1, 1, 0, 0]
+        ]) {
+          const fn = easing.bezier(...args)
+          for (const t of [0.1, 0.25, 0.75, 0.9]) {
+            expect(fn(t)).toBeCloseTo(t, 7)
+          }
+        }
+      })
+
       it('handles values bigger 1', () => {
         expect(b1(1.5)).toBe(1.5)
         expect(b2(1.5)).toBe(1.5)
