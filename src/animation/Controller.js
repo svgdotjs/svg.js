@@ -16,6 +16,10 @@ function makeSetterGetter(k, f) {
   }
 }
 
+// One coordinate of a cubic bezier curve from 0 to 1 at the curve parameter s
+const bezierAt = (s, p1, p2) =>
+  3 * s * (1 - s) ** 2 * p1 + 3 * s ** 2 * (1 - s) * p2 + s ** 3
+
 export const easing = {
   '-': function (pos) {
     return pos
@@ -49,7 +53,24 @@ export const easing = {
           return 1
         }
       } else {
-        return 3 * t * (1 - t) ** 2 * y1 + 3 * t ** 2 * (1 - t) * y2 + t ** 3
+        let s = t
+
+        // t is the x coordinate, so find the s at which the curve reaches it.
+        // It is only sure to be unique if x1 and x2 are between 0 and 1
+        if (Math.min(x1, x2) >= 0 && Math.max(x1, x2) <= 1) {
+          let start = 0
+          let end = 1
+
+          for (let i = 0; i < 30; ++i) {
+            const x = bezierAt(s, x1, x2)
+            if (x === t) break
+            if (x < t) start = s
+            else end = s
+            s = (start + end) / 2
+          }
+        }
+
+        return bezierAt(s, y1, y2)
       }
     }
   },
