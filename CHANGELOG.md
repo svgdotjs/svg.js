@@ -10,6 +10,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ### Fixed
 
+- read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
 - keep the shape of rotated arcs when a path is resized to other proportions
 
 ## [3.2.12]
