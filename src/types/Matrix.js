@@ -224,7 +224,7 @@ export default class Matrix {
       ? this.scaleO(-1, 1, around, 0)
       : axis === 'y'
         ? this.scaleO(1, -1, 0, around)
-        : this.scaleO(-1, -1, axis, around || axis) // Define an x, y flip point
+        : this.scaleO(-1, -1, axis, around ?? axis) // Define an x, y flip point
   }
 
   // Initialize

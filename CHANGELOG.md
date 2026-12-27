@@ -11,6 +11,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 ### Fixed
 
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
+- flip around `y = 0` with `matrix.flip(x, 0)` instead of using `x` for both coordinates
 
 ## [3.2.12]
 

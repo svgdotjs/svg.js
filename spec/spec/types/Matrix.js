@@ -379,6 +379,15 @@ describe('Matrix.js', () => {
         expect(matrix.e).toBe(96)
         expect(matrix.f).toBe(197)
       })
+
+      it('performs a flip over the horizontal and vertical axis with 0 as the second argument', () => {
+        const matrix = new Matrix(1, 0, 0, 1, 4, 3).flip(50, 0)
+
+        expect(matrix.a).toBe(-1)
+        expect(matrix.d).toBe(-1)
+        expect(matrix.e).toBe(96)
+        expect(matrix.f).toBe(-3)
+      })
     })
   })
 
