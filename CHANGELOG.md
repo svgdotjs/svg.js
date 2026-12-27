@@ -11,6 +11,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 ### Fixed
 
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
+- return the correct `scaleY` from `Matrix.decompose()` if rounding leaves the y axis almost vertical, so animating e.g. isometric shapes does not mirror them
 
 ## [3.2.12]
 
