@@ -310,6 +310,10 @@ describe('containerGeometry.js', () => {
       horizontal.line(10, 20, 110, 20)
       horizontal.width(50)
       expect(horizontal.bbox()).toEqual(new Box(10, 20, 50, 0))
+
+      // there is no ratio to calculate the height from
+      vertical.size(30)
+      expect(vertical.bbox()).toEqual(new Box(10, 20, 0, 50))
     })
   })
 

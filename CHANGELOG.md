@@ -10,7 +10,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ### Fixed
 
-- resize containers without width or height, e.g. a group with a single vertical line, along the other axis instead of giving their children a `NaN` matrix
+- resize elements and containers without width or height, e.g. a vertical line, along the other axis instead of writing `NaN` values ([#1357](https://github.com/svgdotjs/svg.js/pull/1357))
 - parse `transform` attributes with whitespace inside the parentheses or without separators between numbers, e.g. `translate( 10, 20 )` and `translate(10-20)`, instead of dropping arguments or returning a `NaN` matrix ([#1356](https://github.com/svgdotjs/svg.js/pull/1356))
 - round percent values of `SVG.Number` instead of cutting them, so `29%` is no longer written as `28.999999%`, and write values above `2147%` correctly ([#1354](https://github.com/svgdotjs/svg.js/pull/1354))
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
