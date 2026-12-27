@@ -127,14 +127,17 @@ export default class Morphable {
     result = result.toConsumable()
 
     this._morphObj = this._morphObj || new this._type()
-    this._context =
-      this._context ||
-      Array.apply(null, Array(result.length))
+
+    // The context holds one entry per value. Start over if values were added
+    if (!this._context || this._context.length < result.length) {
+      this._context = Array.apply(null, Array(result.length))
         .map(Object)
         .map(function (o) {
           o.done = true
           return o
         })
+    }
+
     return result
   }
 }
@@ -330,7 +333,17 @@ export function makeMorphable() {
         return stepper.step(i, to[index], pos, context[index], context)
       }
 
-      return this.fromArray(from.map(mapper))
+      const values = from.map(mapper)
+
+      // Controllers only change numbers. Everything else (e.g. units)
+      // is taken from the target when all numbers have arrived
+      if (context.every(stepper.done)) {
+        return this.fromArray(
+          values.map((v, i) => (typeof v === 'number' ? v : to[i]))
+        )
+      }
+
+      return this.fromArray(values)
     }
   })
 }

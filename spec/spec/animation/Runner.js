@@ -1473,6 +1473,17 @@ describe('Runner.js', () => {
           })
         }
 
+        it('takes over the unit of the target when a controller is done', () => {
+          const element = new Rect().attr({ width: 10, height: 10 })
+          const runner = new Runner(new Spring()).element(element)
+          runner.attr({ width: '50%', height: 20 })
+          for (let i = 0; i < 500; i++) runner.step(16)
+
+          expect(element.attr('width')).toBe('50%')
+          expect(element.attr('height')).toBe(20)
+          expect(runner.done).toBe(true)
+        })
+
         it('animates attr with a custom controller function', () => {
           const element = new Rect().move(0, 0)
           const runner = new Runner((current, target, dt, c) => {
