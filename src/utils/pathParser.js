@@ -197,7 +197,14 @@ export function pathParser(d, toAbsolute = true) {
     }
 
     if (!isNaN(parseInt(token))) {
-      if (parser.number === '0' || isArcFlag(parser)) {
+      // A leading zero only ends a number in an arc's rotation, where it
+      // may be packed against the flags (a32 32 000.03...). Elsewhere it
+      // is part of the number: M012 is 12, not 1 followed by 2.
+      const packedArcRotation =
+        parser.number === '0' &&
+        parser.segment[0].toUpperCase() === 'A' &&
+        parser.segment.length === 3
+      if (packedArcRotation || isArcFlag(parser)) {
         parser.inNumber = true
         parser.number = token
         finalizeNumber(parser, true)

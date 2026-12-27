@@ -160,6 +160,17 @@ describe('pathParser.js', () => {
         ['a', 48.0, 48.0, 0.0, 0.0, 1.0, -48.0, 48.0]
       ])
 
+      // a leading zero is part of the number, not a separate coordinate
+      expect(pathParser('M012 34 L056 78')).toEqual([
+        ['M', 12, 34],
+        ['L', 56, 78]
+      ])
+      expect(pathParser('M00.5 1')).toEqual([['M', 0.5, 1]])
+      expect(pathParser('M0 0 a012 32 0 0 1 10 10')).toEqual([
+        ['M', 0, 0],
+        ['A', 12, 32, 0, 0, 1, 10, 10]
+      ])
+
       expect(pathParser('M0+0 L100+0 L50+100')).toEqual([
         ['M', 0, 0],
         ['L', 100, 0],
