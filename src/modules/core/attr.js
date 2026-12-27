@@ -1,4 +1,5 @@
 import { attrs as defaults } from './defaults.js'
+import { xlink } from './namespaces.js'
 import { isNumber } from './regex.js'
 import Color from '../../types/Color.js'
 import SVGArray from '../../types/SVGArray.js'
@@ -17,6 +18,15 @@ const colorAttributes = new Set([
 const hooks = []
 export function registerAttrHook(fn) {
   hooks.push(fn)
+}
+
+// Imported files usually contain `xlink:href` instead of `href`. Both mean the same,
+// but getAttribute() only looks for the exact name
+export function getAttribute(node, name) {
+  const value = node.getAttribute(name)
+  return value == null && name === 'href'
+    ? node.getAttributeNS(xlink, name)
+    : value
 }
 
 // Set svg element attribute
@@ -45,10 +55,11 @@ export default function attr(attr, val, ns) {
     for (val in attr) this.attr(val, attr[val])
   } else if (val === null) {
     // remove value
+    if (attr === 'href') this.node.removeAttributeNS(xlink, attr)
     this.node.removeAttribute(attr)
   } else if (val == null) {
     // act as a getter if the first and only argument is not an object
-    val = this.node.getAttribute(attr)
+    val = getAttribute(this.node, attr)
     return val == null
       ? defaults[attr]
       : isNumber.test(val)

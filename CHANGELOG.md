@@ -11,6 +11,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 ### Fixed
 
 - round percent values of `SVG.Number` instead of cutting them, so `29%` is no longer written as `28.999999%`, and write values above `2147%` correctly
+- read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
 
 ## [3.2.12]
 
