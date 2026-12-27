@@ -297,6 +297,20 @@ describe('containerGeometry.js', () => {
       expect(newBox.w).toBeCloseTo(100, 4)
       expect(newBox.h).toBeCloseTo(100, 4)
     })
+
+    it('ignores an axis on which the bbox has no extent', () => {
+      const canvas = SVG().addTo(container)
+
+      const vertical = canvas.group()
+      vertical.line(10, 20, 10, 120)
+      vertical.size(30, 50)
+      expect(vertical.bbox()).toEqual(new Box(10, 20, 0, 50))
+
+      const horizontal = canvas.group()
+      horizontal.line(10, 20, 110, 20)
+      horizontal.width(50)
+      expect(horizontal.bbox()).toEqual(new Box(10, 20, 50, 0))
+    })
   })
 
   describe('width()', () => {

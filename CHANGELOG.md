@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- resize containers without width or height, e.g. a group with a single vertical line, along the other axis instead of giving their children a `NaN` matrix
+
 ## [3.2.12]
 
 ### Fixed
