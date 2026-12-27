@@ -1512,6 +1512,30 @@ describe('Runner.js', () => {
           })
         })
 
+        it('reaches the target color with a controller', () => {
+          const element = new Rect()
+            .attr('fill', '#000000')
+            .css('stroke', '#000000')
+          const runner = new Runner(new Spring()).element(element)
+          runner.attr('fill', '#ffffff').css('stroke', '#ffffff')
+          for (let i = 0; i < 500; i++) runner.step(16)
+
+          expect(element.attr('fill')).toBe('#ffffff')
+          expect(new Color(element.css('stroke')).toHex()).toBe('#ffffff')
+          expect(runner.done).toBe(true)
+        })
+
+        it('goes on from a value which was changed while a controller runs', () => {
+          const element = new Rect().attr({ fill: '#000000', x: 0 })
+          const runner = new Runner(new Spring()).element(element)
+          runner.attr({ fill: '#0000ff', x: 100 }).step(16)
+          element.attr({ fill: '#ff0000', x: 500 })
+          runner.step(16)
+
+          expect(element.x()).toBeGreaterThan(400)
+          expect(new Color(element.attr('fill')).r).toBeGreaterThan(200)
+        })
+
         it('animates attr with a custom controller function', () => {
           const element = new Rect().move(0, 0)
           const runner = new Runner((current, target, dt, c) => {

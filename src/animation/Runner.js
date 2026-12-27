@@ -762,12 +762,26 @@ extend(Runner, {
     let morpher = new Morphable(this._stepper).to(attrs)
     let keys = Object.keys(attrs)
 
+    // Values of the last step and what the element made of them
+    let values = {}
+    let written = {}
+
     this.queue(
       function () {
-        morpher = morpher.from(this.element()[type](keys))
+        const current = this.element()[type](keys)
+
+        // Go on with the exact value if the element only rounded it (e.g. colors).
+        // Otherwise the small steps of controllers get lost
+        for (const key in written) {
+          if (current[key] === written[key]) current[key] = values[key]
+        }
+
+        morpher = morpher.from(current)
       },
       function (pos) {
-        this.element()[type](morpher.at(pos).valueOf())
+        values = morpher.at(pos).valueOf()
+        this.element()[type](values)
+        if (this._isDeclarative) written = this.element()[type](keys)
         return morpher.done()
       },
       function (newToAttrs) {

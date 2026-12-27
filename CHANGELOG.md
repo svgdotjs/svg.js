@@ -13,6 +13,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
 - animate `attr()` and `css()` with `Spring`, `PID` and other controllers instead of throwing ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
 - keep the targets of other attributes when an attribute is added to a running `attr()` or `css()` animation ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
+- let `Spring` reach the target color instead of stopping right before it and running forever ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
 
 ## [3.2.12]
 
