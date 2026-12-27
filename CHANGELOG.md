@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- parse `transform` attributes with whitespace inside the parentheses or without separators between numbers, e.g. `translate( 10, 20 )` and `translate(10-20)`, instead of dropping arguments or returning a `NaN` matrix
+
 ## [3.2.12]
 
 ### Fixed

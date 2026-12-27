@@ -31,6 +31,9 @@ export const isBlank = /^(\s+)?$/
 // Test for numeric string
 export const isNumber = /^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i
 
+// Find all numbers in a list, they do not need a separator (e.g. 10-20)
+export const numbers = /[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?/gi
+
 // Test for image url
 export const isImage = /\.(jpg|jpeg|png|gif|svg)(\?[^=]+.*)?/i
 
