@@ -46,9 +46,10 @@ export default class Text extends Shape {
     if (this._rebuild) {
       const self = this
       let blankLineOffset = 0
+      let firstLine = true
       const leading = this.dom.leading
 
-      this.each(function (i) {
+      this.each(function () {
         if (isDescriptive(this.node)) return
 
         const fontSize = globals.window
@@ -60,13 +61,18 @@ export default class Text extends Shape {
         if (this.dom.newLined) {
           this.attr('x', self.attr('x'))
 
+          // the first line sits at the origin, even if it is blank
+          const offset = firstLine ? 0 : dy
+
           if (this.text() === '\n') {
-            blankLineOffset += dy
+            blankLineOffset += offset
           } else {
-            this.attr('dy', i ? dy + blankLineOffset : 0)
+            this.attr('dy', offset + blankLineOffset)
             blankLineOffset = 0
           }
         }
+
+        firstLine = false
       })
 
       this.fire('rebuild')

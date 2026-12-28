@@ -11,6 +11,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 ### Fixed
 
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
+- keep the first line of a text in place on `rebuild()` when a descriptive element like `title` comes before it, and do not count an empty first line twice
 
 ## [3.2.12]
 
