@@ -10,6 +10,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ### Fixed
 
+- read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
 - take the x values of the control points into account in `easing.bezier()`, so it eases like `cubic-bezier()` in css. Existing animations that use it will ease differently
 
 ## [3.2.12]

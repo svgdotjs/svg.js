@@ -2,6 +2,7 @@
 
 import { Element, create, Text, Rect } from '../../../../src/main.js'
 import { registerAttrHook } from '../../../../src/modules/core/attr.js'
+import { xlink } from '../../../../src/modules/core/namespaces.js'
 
 const { objectContaining } = jasmine
 
@@ -46,6 +47,30 @@ describe('attr.js', () => {
       expect(element.node.getAttribute('stroke-width')).toBe('10')
       element.attr('stroke-width', null)
       expect(element.node.getAttribute('stroke-width')).toBe(null)
+    })
+
+    describe('with an xlink:href attribute', () => {
+      beforeEach(() => {
+        element = new Element(create('use'))
+        element.node.setAttributeNS(xlink, 'xlink:href', '#a')
+      })
+
+      it('gets it as href', () => {
+        expect(element.attr('href')).toBe('#a')
+        expect(element.attr(['href'])).toEqual({ href: '#a' })
+      })
+
+      it('prefers an href attribute without namespace', () => {
+        element.node.setAttribute('href', '#b')
+        expect(element.attr('href')).toBe('#b')
+      })
+
+      it('removes it together with href', () => {
+        element.node.setAttribute('href', '#b')
+        element.attr('href', null)
+        expect(element.node.attributes.length).toBe(0)
+        expect(element.attr('href')).toBe(undefined)
+      })
     })
 
     it('correctly parses numeric values as a getter', () => {
