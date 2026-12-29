@@ -10,7 +10,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ### Fixed
 
-- round percent values of `SVG.Number` instead of cutting them, so `29%` is no longer written as `28.999999%`, and write values above `2147%` correctly
+- round percent values of `SVG.Number` instead of cutting them, so `29%` is no longer written as `28.999999%`, and write values above `2147%` correctly ([#1354](https://github.com/svgdotjs/svg.js/pull/1354))
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
 - animate `attr()` and `css()` with `Spring`, `PID` and other controllers instead of throwing ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
 - keep the targets of other attributes when an attribute is added to a running `attr()` or `css()` animation ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
