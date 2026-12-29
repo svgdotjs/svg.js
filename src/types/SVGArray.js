@@ -1,4 +1,4 @@
-import { delimiter } from '../modules/core/regex.js'
+import { numbers } from '../modules/core/regex.js'
 
 export default class SVGArray extends Array {
   constructor(...args) {
@@ -23,7 +23,7 @@ export default class SVGArray extends Array {
     // If already is an array, no need to parse it
     if (array instanceof Array) return array
 
-    return array.trim().split(delimiter).map(parseFloat)
+    return (array.match(numbers) || []).map(parseFloat)
   }
 
   toArray() {
