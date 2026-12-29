@@ -140,6 +140,19 @@ describe('Matrix.js', () => {
       expect(matrix.f).toBeCloseTo(composed.f)
     })
 
+    it('returns the correct scaleY if the y axis stays vertical', () => {
+      // rounding leaves c close to but not exactly 0
+      const isometric = new Matrix({ rotate: 30, shear: Math.tan(Math.PI / 6) })
+      expect(isometric.c).toBeCloseTo(0, 10)
+      expect(isometric.decompose().scaleX).toBeCloseTo(1, 10)
+      expect(isometric.decompose().scaleY).toBeCloseTo(1, 10)
+
+      const scaled = new Matrix({ scale: [2, 3], rotate: 225, shear: 1 })
+      expect(scaled.c).toBeCloseTo(0, 10)
+      const decomposed = scaled.decompose()
+      expect(decomposed.scaleX * decomposed.scaleY).toBeCloseTo(6, 10)
+    })
+
     it('can be recomposed around a nonzero origin', () => {
       const matrix = new Matrix({ skewY: 50, origin: [150, 150] })
       const decomposed = matrix.decompose(150, 150)
