@@ -190,6 +190,7 @@ declare module '@svgdotjs/svg.js' {
     isPathLetter: RegExp
     isRgb: RegExp
     numberAndUnit: RegExp
+    numbers: RegExp
     reference: RegExp
     rgb: RegExp
     transforms: RegExp

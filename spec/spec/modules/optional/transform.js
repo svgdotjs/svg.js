@@ -48,6 +48,28 @@ describe('transform.js', () => {
         new Matrix().rotate(45).translate(10, 20)
       )
     })
+
+    it('allows whitespace around transform arguments', () => {
+      const rect = new Rect()
+
+      rect.attr('transform', 'translate( 10, 20 ) rotate( 45 )')
+      expect(rect.matrixify()).toEqual(
+        new Matrix().rotate(45).translate(10, 20)
+      )
+
+      rect.attr('transform', 'matrix(\n1 0 1\n1 0 1\n)')
+      expect(rect.matrixify()).toEqual(new Matrix(1, 0, 1, 1, 0, 1))
+    })
+
+    it('allows signs and decimal points to separate transform arguments', () => {
+      const rect = new Rect()
+
+      rect.attr('transform', 'translate(10-20)')
+      expect(rect.matrixify()).toEqual(new Matrix().translate(10, -20))
+
+      rect.attr('transform', 'matrix(1 0 0 1-1.5.5)')
+      expect(rect.matrixify()).toEqual(new Matrix(1, 0, 0, 1, -1.5, 0.5))
+    })
   })
 
   describe('toParent()', () => {

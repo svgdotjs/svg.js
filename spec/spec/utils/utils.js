@@ -136,6 +136,20 @@ describe('utils.js', function () {
         height: 200
       })
     })
+
+    it('keeps the other side if there is no ratio', function () {
+      const vertical = { width: 0, height: 100 }
+      const horizontal = { width: 100, height: 0 }
+
+      expect(proportionalSize(el, 50, null, vertical)).toEqual({
+        width: 50,
+        height: 100
+      })
+      expect(proportionalSize(el, null, 50, horizontal)).toEqual({
+        width: 100,
+        height: 50
+      })
+    })
   })
 
   describe('getOrigin()', function () {
