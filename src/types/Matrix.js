@@ -1,4 +1,4 @@
-import { delimiter } from '../modules/core/regex.js'
+import { numbers } from '../modules/core/regex.js'
 import { radians } from '../utils/utils.js'
 import { register } from '../utils/adopter.js'
 import Element from '../elements/Element.js'
@@ -236,7 +236,7 @@ export default class Matrix {
       source instanceof Element
         ? source.matrixify()
         : typeof source === 'string'
-          ? Matrix.fromArray(source.split(delimiter).map(parseFloat))
+          ? Matrix.fromArray((source.match(numbers) || []).map(parseFloat))
           : Array.isArray(source)
             ? Matrix.fromArray(source)
             : typeof source === 'object' && Matrix.isMatrixLike(source)

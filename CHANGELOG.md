@@ -10,8 +10,18 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ### Fixed
 
+- parse points, view boxes, matrices and other number lists with leading whitespace or without separators between numbers, e.g. `0,0 10-20`, instead of dropping or shifting values ([#1363](https://github.com/svgdotjs/svg.js/pull/1363))
+- resize elements and containers without width or height, e.g. a vertical line, along the other axis instead of writing `NaN` values ([#1357](https://github.com/svgdotjs/svg.js/pull/1357))
+- parse `transform` attributes with whitespace inside the parentheses or without separators between numbers, e.g. `translate( 10, 20 )` and `translate(10-20)`, instead of dropping arguments or returning a `NaN` matrix ([#1356](https://github.com/svgdotjs/svg.js/pull/1356))
+- round percent values of `SVG.Number` instead of cutting them, so `29%` is no longer written as `28.999999%`, and write values above `2147%` correctly ([#1354](https://github.com/svgdotjs/svg.js/pull/1354))
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
 - return the correct `scaleY` from `Matrix.decompose()` if rounding leaves the y axis almost vertical, so animating e.g. isometric shapes does not mirror them
+- keep the shape of rotated arcs when a path is resized to other proportions ([#1355](https://github.com/svgdotjs/svg.js/pull/1355))
+- animate `attr()` and `css()` with `Spring`, `PID` and other controllers instead of throwing ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
+- keep the targets of other attributes when an attribute is added to a running `attr()` or `css()` animation ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
+- keep the current value until the end when `attr()` or `css()` animate to `none` or other text instead of writing `[object Object]` ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
+- let `Spring` reach the target color instead of stopping right before it and running forever ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
+- take the x values of the control points into account in `easing.bezier()`, so it eases like `cubic-bezier()` in css. Existing animations that use it will ease differently ([#1353](https://github.com/svgdotjs/svg.js/pull/1353))
 
 ## [3.2.12]
 

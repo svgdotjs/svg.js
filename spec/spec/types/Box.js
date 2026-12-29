@@ -98,6 +98,12 @@ describe('Box.js', () => {
         expect(new Box().init('1,2,3,4').toArray()).toEqual([1, 2, 3, 4])
       })
 
+      it('works with whitespace around and signs between the numbers', () => {
+        expect(new Box().init(' 0-10 100 50\n').toArray()).toEqual([
+          0, -10, 100, 50
+        ])
+      })
+
       it('creates a new box from parsed string with exponential values', function () {
         expect(new Box().init('-1.12e1 1e-2 +2e2 +.3e+4').toArray()).toEqual([
           -11.2, 0.01, 200, 3000
