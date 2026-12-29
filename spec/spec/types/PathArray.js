@@ -1,6 +1,6 @@
 /* globals describe, expect, it, beforeEach */
 
-import { PathArray, Box } from '../../../src/main.js'
+import { PathArray, Box, Matrix, Point } from '../../../src/main.js'
 
 describe('PathArray.js', () => {
   let p1, p2, p3
@@ -109,6 +109,27 @@ describe('PathArray.js', () => {
           resizeArc(45, 80, 100),
           [81.5374, 24.5286, 21.9975, 0, 1, 80, 50]
         )
+      })
+
+      it('contains the scaled points of the original ellipse for any angle', () => {
+        // Point on an ellipse with the radii 50 and 20 around 0, 0
+        const pointAt = (t, rotation) =>
+          new Point(50 * Math.cos(t), 20 * Math.sin(t)).transform(
+            new Matrix().rotate(rotation)
+          )
+
+        for (const rotation of [15, 73, 110, 163, -20]) {
+          // The box is 40 x 100, so this scales by 3 and 0.7
+          const [, rx, ry, newRotation] = resizeArc(rotation, 120, 70)
+
+          for (let t = 0; t < 6; t++) {
+            const { x, y } = pointAt(t, rotation)
+            const p = new Point(x * 3, y * 0.7).transform(
+              new Matrix().rotate(-newRotation)
+            )
+            expect(Math.hypot(p.x / rx, p.y / ry)).toBeCloseTo(1, 5)
+          }
+        }
       })
 
       it('keeps the rotation when both axes are scaled equally', () => {
