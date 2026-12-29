@@ -324,12 +324,23 @@ describe('Morphable.js', () => {
         expect(new NonMorphable(5).valueOf()).toBe(5)
         expect(new NonMorphable('Hello').valueOf()).toBe('Hello')
       })
+
+      it('takes the value of another NonMorphable', () => {
+        const non = new NonMorphable(new NonMorphable('Hello'))
+        expect(non.valueOf()).toBe('Hello')
+      })
     })
 
     describe('toArray()', () => {
       it('returns array representation of NonMorphable', () => {
         expect(new NonMorphable(5).toArray()).toEqual([5])
         expect(new NonMorphable('Hello').toArray()).toEqual(['Hello'])
+      })
+    })
+
+    describe('toString()', () => {
+      it('returns the value as string', () => {
+        expect(new NonMorphable('Hello').toString()).toBe('Hello')
       })
     })
   })

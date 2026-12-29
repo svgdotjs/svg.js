@@ -85,6 +85,21 @@ describe('Number.js', () => {
       expect(number.toString()).toBe('136%')
     })
 
+    it('keeps whole percent values', () => {
+      for (let i = -100; i <= 100; i++) {
+        expect(new SVGNumber(i + '%').toString()).toBe(i + '%')
+      }
+    })
+
+    it('converts large percent values properly', () => {
+      expect(new SVGNumber('3000%').toString()).toBe('3000%')
+      expect(new SVGNumber('-2500%').toString()).toBe('-2500%')
+    })
+
+    it('rounds percent values to 6 decimals', () => {
+      expect(new SVGNumber(2 / 3, '%').toString()).toBe('66.666667%')
+    })
+
     it('converts second values properly', () => {
       number.value = 2500
       number.unit = 's'
