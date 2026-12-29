@@ -18,7 +18,11 @@ function makeSetterGetter(k, f) {
 
 // One coordinate of a cubic bezier curve from 0 to 1 at the curve parameter s
 const bezierAt = (s, p1, p2) =>
-  3 * s * (1 - s) ** 2 * p1 + 3 * s ** 2 * (1 - s) * p2 + s ** 3
+  s * (3 * (1 - s) * ((1 - s) * p1 + s * p2) + s * s)
+
+// The slope of that coordinate
+const bezierSlopeAt = (s, p1, p2) =>
+  3 * ((1 - s) * ((1 - s) * p1 + 2 * s * (p2 - p1)) + s * s * (1 - p2))
 
 export const easing = {
   '-': function (pos) {
@@ -62,11 +66,15 @@ export const easing = {
           let end = 1
 
           for (let i = 0; i < 30; ++i) {
-            const x = bezierAt(s, x1, x2)
-            if (x === t) break
-            if (x < t) start = s
+            const diff = bezierAt(s, x1, x2) - t
+            if (Math.abs(diff) < 1e-10) break
+            if (diff < 0) start = s
             else end = s
-            s = (start + end) / 2
+
+            // Follow the slope (Newton). Where the curve is almost flat that
+            // jumps too far, so halve the range instead
+            s -= diff / bezierSlopeAt(s, x1, x2)
+            if (s <= start || s >= end) s = (start + end) / 2
           }
         }
 

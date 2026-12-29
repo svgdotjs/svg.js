@@ -73,6 +73,12 @@ describe('Controller.js', () => {
         }
       })
 
+      it('eases correctly where the curve is almost flat', () => {
+        expect(easing.bezier(0, 0, 0, 1)(0.00001)).toBeCloseTo(0.0013725, 7)
+        expect(easing.bezier(1, 0, 1, 1)(0.99999)).toBeCloseTo(0.9986275, 7)
+        expect(easing.bezier(1, 0, 0, 1)(0.5)).toBe(0.5)
+      })
+
       it('is linear when both control points are on the diagonal', () => {
         for (const args of [
           [0, 0, 1, 1],
