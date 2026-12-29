@@ -15,7 +15,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 - parse `transform` attributes with whitespace inside the parentheses or without separators between numbers, e.g. `translate( 10, 20 )` and `translate(10-20)`, instead of dropping arguments or returning a `NaN` matrix ([#1356](https://github.com/svgdotjs/svg.js/pull/1356))
 - round percent values of `SVG.Number` instead of cutting them, so `29%` is no longer written as `28.999999%`, and write values above `2147%` correctly ([#1354](https://github.com/svgdotjs/svg.js/pull/1354))
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
-- return the correct `scaleY` from `Matrix.decompose()` if rounding leaves the y axis almost vertical, so animating e.g. isometric shapes does not mirror them
+- return the correct `scaleY` from `Matrix.decompose()` if rounding leaves the y axis almost vertical, so animating e.g. isometric shapes does not mirror them ([#1360](https://github.com/svgdotjs/svg.js/pull/1360))
 - keep the shape of rotated arcs when a path is resized to other proportions ([#1355](https://github.com/svgdotjs/svg.js/pull/1355))
 - animate `attr()` and `css()` with `Spring`, `PID` and other controllers instead of throwing ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
 - keep the targets of other attributes when an attribute is added to a running `attr()` or `css()` animation ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
