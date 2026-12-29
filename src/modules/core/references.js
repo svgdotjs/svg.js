@@ -1,4 +1,5 @@
 import { adopt } from '../../utils/adopter.js'
+import { getAttribute } from './attr.js'
 import { reference } from './regex.js'
 import { globals } from '../../utils/window.js'
 import List from '../../types/List.js'
@@ -49,14 +50,14 @@ export function findReferences(node, attribute, selector = `[${attribute}]`) {
   if (
     rootNode.nodeType === 1 &&
     rootNode.matches(selector) &&
-    getReferenceId(rootNode.getAttribute(attribute)) === id
+    getReferenceId(getAttribute(rootNode, attribute)) === id
   ) {
     references.push(adopt(rootNode))
   }
 
   // Parse candidate values so quoted/whitespace URL forms remain equivalent.
   for (const element of rootNode.querySelectorAll(selector)) {
-    if (getReferenceId(element.getAttribute(attribute)) === id) {
+    if (getReferenceId(getAttribute(element, attribute)) === id) {
       references.push(adopt(element))
     }
   }
