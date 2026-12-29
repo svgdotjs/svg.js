@@ -63,6 +63,13 @@ describe('Text.js', () => {
       expect(text.get(1).dy()).toBe(text.get(2).dy())
     })
 
+    it('ignores descriptive elements before the first line', () => {
+      const text = new Text().text('Hello World\nHow is it')
+      text.add('<desc>My Description</desc>', 0)
+      text.add('<title>My Text</title>', 0)
+      expect(text.text()).toBe('Hello World\nHow is it')
+    })
+
     it('returns the correct text with newlines', () => {
       const text = new Text().text('Hello World\nHow is it\ngoing')
       expect(text.text()).toBe('Hello World\nHow is it\ngoing')

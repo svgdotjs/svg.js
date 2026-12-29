@@ -103,7 +103,7 @@ export default class Text extends Shape {
       for (let i = 0, len = children.length; i < len; ++i) {
         // skip textPaths - they are no lines
         if (children[i].nodeName === 'textPath' || isDescriptive(children[i])) {
-          if (i === 0) firstLine = i + 1
+          if (i === firstLine) firstLine = i + 1
           continue
         }
 
