@@ -57,20 +57,13 @@ function scaleArc(rx, ry, rotation, scaleX, scaleY) {
   const c = -scaleX * ry * Math.sin(theta)
   const d = scaleY * ry * Math.cos(theta)
 
-  // The radii are its singular values
-  const xx = a * a + c * c
-  const xy = a * b + c * d
-  const yy = b * b + d * d
-  const mean = (xx + yy) / 2
-  const diff = Math.sqrt(((xx - yy) / 2) ** 2 + xy ** 2)
-  const major = Math.sqrt(mean + diff)
+  // Split it into a rotation and a mirrored rotation. The points of the ellipse
+  // are furthest out where both point in the same direction
+  const p = Math.hypot(a + d, b - c) / 2
+  const q = Math.hypot(a - d, b + c) / 2
+  const angle = Math.atan2(b - c, a + d) + Math.atan2(b + c, a - d)
 
-  return [
-    major,
-    // the product of the radii is the determinant
-    Math.abs(a * d - b * c) / major,
-    degrees(Math.atan2(2 * xy, xx - yy) / 2)
-  ]
+  return [p + q, Math.abs(p - q), degrees(angle / 2)]
 }
 
 export default class PathArray extends SVGArray {
