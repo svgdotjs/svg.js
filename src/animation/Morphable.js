@@ -10,7 +10,7 @@ import PathArray from '../types/PathArray.js'
 import SVGArray from '../types/SVGArray.js'
 import SVGNumber from '../types/SVGNumber.js'
 
-const getClassForType = (value) => {
+export const getClassForType = (value) => {
   const type = typeof value
 
   if (type === 'number') {
@@ -127,14 +127,17 @@ export default class Morphable {
     result = result.toConsumable()
 
     this._morphObj = this._morphObj || new this._type()
-    this._context =
-      this._context ||
-      Array.apply(null, Array(result.length))
+
+    // The context holds one entry per value. Start over if values were added
+    if (!this._context || this._context.length < result.length) {
+      this._context = Array.apply(null, Array(result.length))
         .map(Object)
         .map(function (o) {
           o.done = true
           return o
         })
+    }
+
     return result
   }
 }
@@ -146,7 +149,7 @@ export class NonMorphable {
 
   init(val) {
     val = Array.isArray(val) ? val[0] : val
-    this.value = val
+    this.value = val instanceof NonMorphable ? val.value : val
     return this
   }
 
@@ -156,6 +159,10 @@ export class NonMorphable {
 
   valueOf() {
     return this.value
+  }
+
+  toString() {
+    return String(this.value)
   }
 }
 
@@ -239,12 +246,16 @@ export class ObjectBag {
         return this
       }
 
-      // The types differ, so we overwrite the new type with the old one
-      // And initialize it with the types default (e.g. black for color or 0 for number)
-      const defaultObject = new other[i + 1]().toArray()
-
       // Than we fix the values array
       const toDelete = values[i + 2] + 3
+
+      // The types differ, so we overwrite the new type with the old one
+      // And initialize it with the types default (e.g. black for color or 0 for number)
+      // Values which can't be morphed (e.g. none) have no default, so we keep our own
+      const defaultObject =
+        other[i + 1] === NonMorphable
+          ? [new values[i + 1](values.slice(i + 3, i + toDelete))]
+          : new other[i + 1]().toArray()
 
       values.splice(
         i,
@@ -330,7 +341,17 @@ export function makeMorphable() {
         return stepper.step(i, to[index], pos, context[index], context)
       }
 
-      return this.fromArray(from.map(mapper))
+      const values = from.map(mapper)
+
+      // Controllers only change numbers. Everything else (e.g. units)
+      // is taken from the target when all numbers have arrived
+      if (context.every(stepper.done)) {
+        return this.fromArray(
+          values.map((v, i) => (typeof v === 'number' ? v : to[i]))
+        )
+      }
+
+      return this.fromArray(values)
     }
   })
 }

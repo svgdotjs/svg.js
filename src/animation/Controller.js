@@ -16,6 +16,14 @@ function makeSetterGetter(k, f) {
   }
 }
 
+// One coordinate of a cubic bezier curve from 0 to 1 at the curve parameter s
+const bezierAt = (s, p1, p2) =>
+  s * (3 * (1 - s) * ((1 - s) * p1 + s * p2) + s * s)
+
+// The slope of that coordinate
+const bezierSlopeAt = (s, p1, p2) =>
+  3 * ((1 - s) * ((1 - s) * p1 + 2 * s * (p2 - p1)) + s * s * (1 - p2))
+
 export const easing = {
   '-': function (pos) {
     return pos
@@ -49,7 +57,28 @@ export const easing = {
           return 1
         }
       } else {
-        return 3 * t * (1 - t) ** 2 * y1 + 3 * t ** 2 * (1 - t) * y2 + t ** 3
+        let s = t
+
+        // t is the x coordinate, so find the s at which the curve reaches it.
+        // It is only sure to be unique if x1 and x2 are between 0 and 1
+        if (Math.min(x1, x2) >= 0 && Math.max(x1, x2) <= 1) {
+          let start = 0
+          let end = 1
+
+          for (let i = 0; i < 30; ++i) {
+            const diff = bezierAt(s, x1, x2) - t
+            if (Math.abs(diff) < 1e-10) break
+            if (diff < 0) start = s
+            else end = s
+
+            // Follow the slope (Newton). Where the curve is almost flat that
+            // jumps too far, so halve the range instead
+            s -= diff / bezierSlopeAt(s, x1, x2)
+            if (s <= start || s >= end) s = (start + end) / 2
+          }
+        }
+
+        return bezierAt(s, y1, y2)
       }
     }
   },
@@ -133,6 +162,7 @@ export class Controller extends Stepper {
   }
 
   step(current, target, dt, c) {
+    if (typeof current !== 'number') return current
     return this.stepper(current, target, dt, c)
   }
 }
@@ -161,7 +191,7 @@ export class Spring extends Controller {
   }
 
   step(current, target, dt, c) {
-    if (typeof current === 'string') return current
+    if (typeof current !== 'number') return current
     c.done = dt === Infinity
     if (dt === Infinity) return target
     if (dt === 0) return current
@@ -198,7 +228,7 @@ export class PID extends Controller {
   }
 
   step(current, target, dt, c) {
-    if (typeof current === 'string') return current
+    if (typeof current !== 'number') return current
     c.done = dt === Infinity
 
     if (dt === Infinity) return target

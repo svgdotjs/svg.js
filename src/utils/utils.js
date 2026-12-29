@@ -53,10 +53,12 @@ export function proportionalSize(element, width, height, box) {
   if (width == null || height == null) {
     box = box || element.bbox()
 
+    // If the given side is 0 in the box there is no ratio to keep
+    // and the other side stays as it is
     if (width == null) {
-      width = (box.width / box.height) * height
+      width = box.height === 0 ? box.width : (box.width / box.height) * height
     } else if (height == null) {
-      height = (box.height / box.width) * width
+      height = box.width === 0 ? box.height : (box.height / box.width) * width
     }
   }
 

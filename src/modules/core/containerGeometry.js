@@ -61,8 +61,11 @@ export function move(x = 0, y = 0, box = this.bbox()) {
 
 export function size(width, height, box = this.bbox()) {
   const p = proportionalSize(this, width, height, box)
-  const scaleX = p.width / box.width
-  const scaleY = p.height / box.height
+
+  // If the box width or height is 0 then we ignore
+  // transformations on the respective axis
+  const scaleX = box.width === 0 ? 1 : p.width / box.width
+  const scaleY = box.height === 0 ? 1 : p.height / box.height
 
   this.children().forEach((child) => {
     const o = new Point(box).transform(new Matrix(child).inverse())

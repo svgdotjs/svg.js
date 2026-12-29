@@ -26,6 +26,15 @@ describe('SVGArray.js', () => {
       expect(new SVGArray('1 2 3 4').valueOf()).toEqual([1, 2, 3, 4])
     })
 
+    it('parses numbers which are only separated by signs and decimal points', () => {
+      expect(new SVGArray('1-2.5.5').valueOf()).toEqual([1, -2.5, 0.5])
+    })
+
+    it('is empty if the string contains no numbers', () => {
+      expect(new SVGArray('none').length).toBe(0)
+      expect(new SVGArray('').length).toBe(0)
+    })
+
     it('parses comma separated string and converts it to array', () => {
       expect(new SVGArray('1,2,3,4').valueOf()).toEqual([1, 2, 3, 4])
     })

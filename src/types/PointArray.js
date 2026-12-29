@@ -1,4 +1,4 @@
-import { delimiter } from '../modules/core/regex.js'
+import { numbers } from '../modules/core/regex.js'
 import SVGArray from './SVGArray.js'
 import Box from './Box.js'
 import Matrix from './Matrix.js'
@@ -47,7 +47,7 @@ export default class PointArray extends SVGArray {
     } else {
       // Else, it is considered as a string
       // parse points
-      array = array.trim().split(delimiter).map(parseFloat)
+      array = (array.match(numbers) || []).map(parseFloat)
     }
 
     // validate points - https://svgwg.org/svg2-draft/shapes.html#DataTypePoints
