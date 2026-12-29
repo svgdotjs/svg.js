@@ -197,7 +197,8 @@ export function pathParser(d, toAbsolute = true) {
     }
 
     if (!isNaN(parseInt(token))) {
-      if (parser.number === '0' || isArcFlag(parser)) {
+      // The flags of arcs are the only numbers with a fixed length of one
+      if (isArcFlag(parser)) {
         parser.inNumber = true
         parser.number = token
         finalizeNumber(parser, true)

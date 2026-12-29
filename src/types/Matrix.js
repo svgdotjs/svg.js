@@ -169,10 +169,10 @@ export default class Matrix {
     const thetaRad = Math.atan2(ccw * b, ccw * a)
     const theta = (180 / Math.PI) * thetaRad
 
-    // We can then solve the y basis vector simultaneously to get the other
-    // two affine parameters directly from these parameters
+    // We can then get the other two affine parameters directly from these
+    // parameters. Rotation and shear keep the determinant, so it is sx * sy
     const lam = (a * c + b * d) / determinant
-    const sy = (c * sx) / (lam * a - b) || (d * sx) / (lam * b + a)
+    const sy = determinant / sx
 
     // Use the translations
     const tx = e - cx + cx * a + cy * c
@@ -224,7 +224,7 @@ export default class Matrix {
       ? this.scaleO(-1, 1, around, 0)
       : axis === 'y'
         ? this.scaleO(1, -1, 0, around)
-        : this.scaleO(-1, -1, axis, around || axis) // Define an x, y flip point
+        : this.scaleO(-1, -1, axis, around ?? axis) // Define an x, y flip point
   }
 
   // Initialize
