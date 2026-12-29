@@ -1,4 +1,4 @@
-import { delimiter } from '../modules/core/regex.js'
+import { numbers } from '../modules/core/regex.js'
 import { globals } from '../utils/window.js'
 import { register } from '../utils/adopter.js'
 import { registerMethods } from '../utils/methods.js'
@@ -42,7 +42,7 @@ export default class Box {
     const base = [0, 0, 0, 0]
     source =
       typeof source === 'string'
-        ? source.split(delimiter).map(parseFloat)
+        ? (source.match(numbers) || []).map(parseFloat)
         : Array.isArray(source)
           ? source
           : typeof source === 'object'

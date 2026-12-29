@@ -83,6 +83,17 @@ describe('PointArray.js', () => {
       expect(array + '').toBe('1,2 3,4')
     })
 
+    it('parses points which are only separated by signs and decimal points', () => {
+      expect(new PointArray('0,0 10-20.5.5').valueOf()).toEqual([
+        [0, 0],
+        [10, -20.5]
+      ])
+      expect(new PointArray('-1-2-.5.5').valueOf()).toEqual([
+        [-1, -2],
+        [-0.5, 0.5]
+      ])
+    })
+
     it('parses odd number of points with space delimitered x/y coordinates and silently remove the odd point', () => {
       // this  is according to spec: https://svgwg.org/svg2-draft/shapes.html#DataTypePoints
       var array = new PointArray('1 2 3')
