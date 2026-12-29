@@ -170,6 +170,10 @@ describe('pathParser.js', () => {
         ['M', 0, 0],
         ['A', 12, 32, 0, 0, 1, 10, 10]
       ])
+      expect(pathParser('M0 0 a12 32 045 0110 10')).toEqual([
+        ['M', 0, 0],
+        ['A', 12, 32, 45, 0, 1, 10, 10]
+      ])
 
       expect(pathParser('M0+0 L100+0 L50+100')).toEqual([
         ['M', 0, 0],
