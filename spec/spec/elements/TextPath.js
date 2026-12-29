@@ -1,6 +1,7 @@
 /* globals describe, expect, it, beforeEach, jasmine, container */
 
 import { Text, SVG, TextPath, Path } from '../../../src/main.js'
+import { xlink } from '../../../src/modules/core/namespaces.js'
 
 const { any } = jasmine
 
@@ -145,6 +146,15 @@ describe('TextPath.js', () => {
     describe('targets', () => {
       it('returns all elements referencing this path with href', () => {
         const textPath = text.path(path)
+        expect(path.targets()).toEqual([textPath])
+      })
+
+      it('works with xlink:href from imported files', () => {
+        const textPath = text.path(path)
+        textPath.attr('href', null)
+        textPath.node.setAttributeNS(xlink, 'xlink:href', '#' + path.id())
+
+        expect(textPath.track()).toBe(path)
         expect(path.targets()).toEqual([textPath])
       })
 

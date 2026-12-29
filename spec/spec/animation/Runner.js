@@ -6,6 +6,7 @@ import {
   Ease,
   Controller,
   Spring,
+  PID,
   SVG,
   Timeline,
   Rect,
@@ -1441,6 +1442,167 @@ describe('Runner.js', () => {
 
           expect(element.css('opacity')).toBe('1')
           expect(element.css('fill-opacity')).toBe('1')
+        })
+
+        for (const [name, Stepper] of [
+          ['Spring', Spring],
+          ['PID', PID]
+        ]) {
+          it(`animates attr and css with a ${name} controller`, () => {
+            const element = new Rect().move(0, 0)
+            const runner = new Runner(new Stepper()).element(element)
+            runner.attr('x', 100).css('opacity', 0.5)
+            for (let i = 0; i < 500; i++) runner.step(16)
+
+            expect(element.x()).toBe(100)
+            expect(element.css('opacity')).toBe('0.5')
+            expect(runner.done).toBe(true)
+          })
+
+          it(`adds attributes to a running ${name} controller`, () => {
+            const element = new Rect().move(0, 0)
+            const runner = new Runner(new Stepper()).element(element)
+            runner.attr('y', 100)
+            runner.step(16)
+            runner.attr('width', 50)
+            for (let i = 0; i < 500; i++) runner.step(16)
+
+            expect(element.y()).toBe(100)
+            expect(element.width()).toBe(50)
+            expect(runner.done).toBe(true)
+          })
+        }
+
+        it('takes over the unit of the target when a controller is done', () => {
+          const element = new Rect().attr({ width: 10, height: 10 })
+          const runner = new Runner(new Spring()).element(element)
+          runner.attr({ width: '50%', height: 20 })
+          for (let i = 0; i < 500; i++) runner.step(16)
+
+          expect(element.attr('width')).toBe('50%')
+          expect(element.attr('height')).toBe(20)
+          expect(runner.done).toBe(true)
+        })
+
+        it('keeps the other targets when an attribute is added', () => {
+          const element = new Rect().attr({ cx: 0, fill: '#000000', x: 0 })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ fill: '#ff0000', x: 100 }).step(50)
+          runner.attr({ cx: 10 }).step(50)
+
+          expect(element.attr(['cx', 'fill', 'x'])).toEqual({
+            cx: 10,
+            fill: '#ff0000',
+            x: 100
+          })
+        })
+
+        it('adds attributes whose name is used as a value or whose type changes', () => {
+          const element = new Rect().attr({ fill: 'none', x: 0 })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ 'pointer-events': 'fill', x: 100 })
+          element.attr('pointer-events', 'none')
+          runner.step(50)
+          runner.attr({ fill: '#ff0000' }).step(50)
+
+          expect(element.attr(['fill', 'pointer-events', 'x'])).toEqual({
+            fill: '#ff0000',
+            'pointer-events': 'fill',
+            x: 100
+          })
+        })
+
+        it('keeps the value until the end if the target can not be morphed', () => {
+          const element = new Rect().attr({
+            fill: '#ff0000',
+            'stroke-dasharray': '4 8',
+            x: 0
+          })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ fill: 'none', 'stroke-dasharray': 'none', x: 100 })
+
+          runner.step(50)
+          expect(element.attr(['fill', 'stroke-dasharray', 'x'])).toEqual({
+            fill: '#ff0000',
+            'stroke-dasharray': '4 8',
+            x: 50
+          })
+
+          runner.step(50)
+          expect(element.attr(['fill', 'stroke-dasharray', 'x'])).toEqual({
+            fill: 'none',
+            'stroke-dasharray': 'none',
+            x: 100
+          })
+        })
+
+        it('can change the type of a target while running', () => {
+          const element = new Rect().attr({ fill: '#00ff00', x: 0 })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ fill: '#ff0000', x: 100 }).step(50)
+          runner.attr({ fill: 'none' }).step(25)
+          expect(element.attr('fill')).toBe('#808000')
+
+          runner.step(25)
+          expect(element.attr(['fill', 'x'])).toEqual({ fill: 'none', x: 100 })
+        })
+
+        it('goes on from the current value when a controller gets a target of another type', () => {
+          const element = new Rect().attr({ fill: '#00ff00', x: 0 })
+          const runner = new Runner(new Spring()).element(element)
+          runner.attr({ fill: 'none', x: 100 }).step(16)
+          runner.attr('fill', '#ff0000').step(16)
+          expect(new Color(element.attr('fill')).g).toBeGreaterThan(200)
+
+          for (let i = 0; i < 500; i++) runner.step(16)
+          expect(element.attr('fill')).toBe('#ff0000')
+          expect(runner.done).toBe(true)
+        })
+
+        it('reaches the target color with a controller', () => {
+          const element = new Rect()
+            .attr('fill', '#000000')
+            .css('stroke', '#000000')
+          const runner = new Runner(new Spring()).element(element)
+          runner.attr('fill', '#ffffff').css('stroke', '#ffffff')
+          for (let i = 0; i < 500; i++) runner.step(16)
+
+          expect(element.attr('fill')).toBe('#ffffff')
+          expect(new Color(element.css('stroke')).toHex()).toBe('#ffffff')
+          expect(runner.done).toBe(true)
+        })
+
+        it('goes on from a value which was changed while a controller runs', () => {
+          const element = new Rect().attr({ fill: '#000000', x: 0 })
+          const runner = new Runner(new Spring()).element(element)
+          runner.attr({ fill: '#0000ff', x: 100 }).step(16)
+          element.attr({ fill: '#ff0000', x: 500 })
+          runner.step(16)
+
+          expect(element.x()).toBeGreaterThan(400)
+          expect(new Color(element.attr('fill')).r).toBeGreaterThan(200)
+        })
+
+        it('animates attr with a custom controller function', () => {
+          const element = new Rect().move(0, 0)
+          const runner = new Runner((current, target, dt, c) => {
+            c.done = true
+            return target
+          }).element(element)
+          runner.attr('x', 100).step(16)
+
+          expect(element.x()).toBe(100)
+          expect(runner.done).toBe(true)
+        })
+
+        it('ends at the target when a list value changes length', () => {
+          const element = new Rect().attr('stroke-dasharray', 'none')
+          const runner = new Runner(100).element(element)
+          runner.attr({ 'stroke-dasharray': '10 20', 'stroke-width': 5 })
+          runner.step(100)
+
+          expect(element.attr('stroke-dasharray')).toBe('10 20')
+          expect(element.attr('stroke-width')).toBe(5)
         })
 
         it('it also works when the object contains other morphable values', () => {
