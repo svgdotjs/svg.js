@@ -9,7 +9,11 @@ import Animator from './Animator.js'
 import Box from '../types/Box.js'
 import EventTarget from '../types/EventTarget.js'
 import Matrix from '../types/Matrix.js'
-import Morphable, { TransformBag, ObjectBag } from './Morphable.js'
+import Morphable, {
+  TransformBag,
+  ObjectBag,
+  getClassForType
+} from './Morphable.js'
 import Point from '../types/Point.js'
 import SVGNumber from '../types/SVGNumber.js'
 import Timeline from './Timeline.js'
@@ -731,9 +735,6 @@ registerMethods({
   }
 })
 
-// Will output the elements from array A that are not in the array B
-const difference = (a, b) => a.filter((x) => !b.includes(x))
-
 extend(Runner, {
   attr(a, v) {
     return this.styleAttr('attr', a, v)
@@ -785,12 +786,14 @@ extend(Runner, {
         return morpher.done()
       },
       function (newToAttrs) {
-        // Check if any new keys were added
-        const newKeys = Object.keys(newToAttrs)
-        const differences = difference(newKeys, keys)
-
         // Get the object from the morpher
         const mergedToAttrs = new ObjectBag(morpher.to()).valueOf()
+
+        // Check if any keys were added or changed their type (e.g. color to none)
+        const differences = Object.keys(newToAttrs).filter(
+          (key) =>
+            getClassForType(newToAttrs[key]) !== mergedToAttrs[key]?.constructor
+        )
 
         // Merge in new attributes
         Object.assign(mergedToAttrs, newToAttrs)
@@ -798,11 +801,12 @@ extend(Runner, {
         if (differences.length) {
           const from = morpher.from()
 
-          // Values are matched by position, so new keys need a new morpher
+          // Values are matched by position, so these keys need a new morpher
           morpher = new Morphable(morpher.stepper()).to(mergedToAttrs)
           this._history[type].morpher = morpher
+          written = {}
 
-          // Merge the already initialized values with the ones of the new keys
+          // Merge the already initialized values with the ones of these keys
           if (from != null) {
             const oldFromAttrs = new ObjectBag(from).valueOf()
             const addedFromAttrs = this.element()[type](differences)

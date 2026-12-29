@@ -1512,6 +1512,53 @@ describe('Runner.js', () => {
           })
         })
 
+        it('keeps the value until the end if the target can not be morphed', () => {
+          const element = new Rect().attr({
+            fill: '#ff0000',
+            'stroke-dasharray': '4 8',
+            x: 0
+          })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ fill: 'none', 'stroke-dasharray': 'none', x: 100 })
+
+          runner.step(50)
+          expect(element.attr(['fill', 'stroke-dasharray', 'x'])).toEqual({
+            fill: '#ff0000',
+            'stroke-dasharray': '4 8',
+            x: 50
+          })
+
+          runner.step(50)
+          expect(element.attr(['fill', 'stroke-dasharray', 'x'])).toEqual({
+            fill: 'none',
+            'stroke-dasharray': 'none',
+            x: 100
+          })
+        })
+
+        it('can change the type of a target while running', () => {
+          const element = new Rect().attr({ fill: '#00ff00', x: 0 })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ fill: '#ff0000', x: 100 }).step(50)
+          runner.attr({ fill: 'none' }).step(25)
+          expect(element.attr('fill')).toBe('#808000')
+
+          runner.step(25)
+          expect(element.attr(['fill', 'x'])).toEqual({ fill: 'none', x: 100 })
+        })
+
+        it('goes on from the current value when a controller gets a target of another type', () => {
+          const element = new Rect().attr({ fill: '#00ff00', x: 0 })
+          const runner = new Runner(new Spring()).element(element)
+          runner.attr({ fill: 'none', x: 100 }).step(16)
+          runner.attr('fill', '#ff0000').step(16)
+          expect(new Color(element.attr('fill')).g).toBeGreaterThan(200)
+
+          for (let i = 0; i < 500; i++) runner.step(16)
+          expect(element.attr('fill')).toBe('#ff0000')
+          expect(runner.done).toBe(true)
+        })
+
         it('reaches the target color with a controller', () => {
           const element = new Rect()
             .attr('fill', '#000000')

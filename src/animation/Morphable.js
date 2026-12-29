@@ -10,7 +10,7 @@ import PathArray from '../types/PathArray.js'
 import SVGArray from '../types/SVGArray.js'
 import SVGNumber from '../types/SVGNumber.js'
 
-const getClassForType = (value) => {
+export const getClassForType = (value) => {
   const type = typeof value
 
   if (type === 'number') {
@@ -246,12 +246,16 @@ export class ObjectBag {
         return this
       }
 
-      // The types differ, so we overwrite the new type with the old one
-      // And initialize it with the types default (e.g. black for color or 0 for number)
-      const defaultObject = new other[i + 1]().toArray()
-
       // Than we fix the values array
       const toDelete = values[i + 2] + 3
+
+      // The types differ, so we overwrite the new type with the old one
+      // And initialize it with the types default (e.g. black for color or 0 for number)
+      // Values which can't be morphed (e.g. none) have no default, so we keep our own
+      const defaultObject =
+        other[i + 1] === NonMorphable
+          ? [new values[i + 1](values.slice(i + 3, i + toDelete))]
+          : new other[i + 1]().toArray()
 
       values.splice(
         i,
