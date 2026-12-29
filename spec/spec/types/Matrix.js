@@ -27,6 +27,11 @@ describe('Matrix.js', () => {
       expect(matrix).toEqual(objectContaining(comp))
     })
 
+    it('parses a string with whitespace around and signs between the numbers', () => {
+      const matrix = new Matrix(' 1 0 0 1 10-20\n')
+      expect(matrix).toEqual(new Matrix(1, 0, 0, 1, 10, -20))
+    })
+
     it('parses an array correctly', () => {
       const matrix = new Matrix([2, 0, 0, 2, 100, 50])
       expect(matrix).toEqual(objectContaining(comp))

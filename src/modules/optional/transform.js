@@ -1,5 +1,5 @@
 import { getOrigin, isDescriptive } from '../../utils/utils.js'
-import { delimiter, transforms } from '../core/regex.js'
+import { numbers, transforms } from '../core/regex.js'
 import { registerMethods } from '../../utils/methods.js'
 import Matrix from '../../types/Matrix.js'
 
@@ -17,12 +17,7 @@ export function matrixify() {
     .map(function (str) {
       // generate key => value pairs
       const kv = str.trim().split('(')
-      return [
-        kv[0].trim(),
-        kv[1].split(delimiter).map(function (str) {
-          return parseFloat(str)
-        })
-      ]
+      return [kv[0].trim(), (kv[1].match(numbers) || []).map(parseFloat)]
     })
     .reverse()
     // merge every transformation into one matrix
