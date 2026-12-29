@@ -154,6 +154,7 @@ export class Controller extends Stepper {
   }
 
   step(current, target, dt, c) {
+    if (typeof current !== 'number') return current
     return this.stepper(current, target, dt, c)
   }
 }
@@ -182,7 +183,7 @@ export class Spring extends Controller {
   }
 
   step(current, target, dt, c) {
-    if (typeof current === 'string') return current
+    if (typeof current !== 'number') return current
     c.done = dt === Infinity
     if (dt === Infinity) return target
     if (dt === 0) return current
@@ -219,7 +220,7 @@ export class PID extends Controller {
   }
 
   step(current, target, dt, c) {
-    if (typeof current === 'string') return current
+    if (typeof current !== 'number') return current
     c.done = dt === Infinity
 
     if (dt === Infinity) return target

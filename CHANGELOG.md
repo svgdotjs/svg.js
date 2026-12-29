@@ -11,6 +11,10 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 ### Fixed
 
 - read and remove `xlink:href` attributes with `attr('href')`, so links, uses, images and text paths from imported files are recognized
+- animate `attr()` and `css()` with `Spring`, `PID` and other controllers instead of throwing ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
+- keep the targets of other attributes when an attribute is added to a running `attr()` or `css()` animation ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
+- keep the current value until the end when `attr()` or `css()` animate to `none` or other text instead of writing `[object Object]` ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
+- let `Spring` reach the target color instead of stopping right before it and running forever ([#1352](https://github.com/svgdotjs/svg.js/pull/1352))
 - take the x values of the control points into account in `easing.bezier()`, so it eases like `cubic-bezier()` in css. Existing animations that use it will ease differently
 
 ## [3.2.12]
