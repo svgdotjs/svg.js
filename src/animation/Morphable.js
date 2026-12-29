@@ -149,7 +149,7 @@ export class NonMorphable {
 
   init(val) {
     val = Array.isArray(val) ? val[0] : val
-    this.value = val
+    this.value = val instanceof NonMorphable ? val.value : val
     return this
   }
 
@@ -159,6 +159,10 @@ export class NonMorphable {
 
   valueOf() {
     return this.value
+  }
+
+  toString() {
+    return String(this.value)
   }
 }
 

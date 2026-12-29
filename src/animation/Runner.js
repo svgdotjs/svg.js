@@ -775,27 +775,29 @@ extend(Runner, {
         const newKeys = Object.keys(newToAttrs)
         const differences = difference(newKeys, keys)
 
-        // If there are new keys, initialize them and add them to morpher
-        if (differences.length && morpher.from() != null) {
-          // Get the values
-          const addedFromAttrs = this.element()[type](differences)
-
-          // Get the already initialized values
-          const oldFromAttrs = new ObjectBag(morpher.from()).valueOf()
-
-          // Merge old and new
-          Object.assign(oldFromAttrs, addedFromAttrs)
-          morpher.from(oldFromAttrs)
-        }
-
         // Get the object from the morpher
         const mergedToAttrs = new ObjectBag(morpher.to()).valueOf()
 
         // Merge in new attributes
         Object.assign(mergedToAttrs, newToAttrs)
 
-        // Change morpher target
-        morpher.to(mergedToAttrs)
+        if (differences.length) {
+          const from = morpher.from()
+
+          // Values are matched by position, so new keys need a new morpher
+          morpher = new Morphable(morpher.stepper()).to(mergedToAttrs)
+          this._history[type].morpher = morpher
+
+          // Merge the already initialized values with the ones of the new keys
+          if (from != null) {
+            const oldFromAttrs = new ObjectBag(from).valueOf()
+            const addedFromAttrs = this.element()[type](differences)
+            morpher.from(Object.assign(oldFromAttrs, addedFromAttrs))
+          }
+        } else {
+          // Change morpher target
+          morpher.to(mergedToAttrs)
+        }
 
         // Make sure that we save the work we did so we don't need it to do again
         keys = Object.keys(mergedToAttrs)

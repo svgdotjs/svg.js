@@ -1484,6 +1484,34 @@ describe('Runner.js', () => {
           expect(runner.done).toBe(true)
         })
 
+        it('keeps the other targets when an attribute is added', () => {
+          const element = new Rect().attr({ cx: 0, fill: '#000000', x: 0 })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ fill: '#ff0000', x: 100 }).step(50)
+          runner.attr({ cx: 10 }).step(50)
+
+          expect(element.attr(['cx', 'fill', 'x'])).toEqual({
+            cx: 10,
+            fill: '#ff0000',
+            x: 100
+          })
+        })
+
+        it('adds attributes whose name is used as a value or whose type changes', () => {
+          const element = new Rect().attr({ fill: 'none', x: 0 })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ 'pointer-events': 'fill', x: 100 })
+          element.attr('pointer-events', 'none')
+          runner.step(50)
+          runner.attr({ fill: '#ff0000' }).step(50)
+
+          expect(element.attr(['fill', 'pointer-events', 'x'])).toEqual({
+            fill: '#ff0000',
+            'pointer-events': 'fill',
+            x: 100
+          })
+        })
+
         it('animates attr with a custom controller function', () => {
           const element = new Rect().move(0, 0)
           const runner = new Runner((current, target, dt, c) => {
