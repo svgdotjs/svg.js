@@ -56,6 +56,20 @@ describe('Text.js', () => {
       expect(text.get(2).dy()).toBe(text.get(3).dy() * 2)
     })
 
+    it('does not add an extra line after an empty first line', () => {
+      const canvas = SVG().addTo(container)
+      const text = canvas.text('\nHow is it\ngoing')
+      expect(text.get(2).dy()).toBeGreaterThan(0)
+      expect(text.get(1).dy()).toBe(text.get(2).dy())
+    })
+
+    it('ignores descriptive elements before the first line', () => {
+      const text = new Text().text('Hello World\nHow is it')
+      text.add('<desc>My Description</desc>', 0)
+      text.add('<title>My Text</title>', 0)
+      expect(text.text()).toBe('Hello World\nHow is it')
+    })
+
     it('returns the correct text with newlines', () => {
       const text = new Text().text('Hello World\nHow is it\ngoing')
       expect(text.text()).toBe('Hello World\nHow is it\ngoing')
@@ -148,6 +162,16 @@ describe('Text.js', () => {
       const dy = text.get(1).dy()
       text.leading(1.7)
       expect(dy).not.toBe(text.get(1).dy())
+    })
+
+    it('keeps the first line in place after a descriptive element', () => {
+      const canvas = SVG().addTo(container)
+      const text = canvas.text('Hello World\nHow is it')
+      const dy = text.get(1).dy()
+      text.add('<title>My Text</title>', 0)
+      text.rebuild()
+      expect(text.get(1).dy()).toBe(0)
+      expect(text.get(2).dy()).toBe(dy)
     })
   })
 

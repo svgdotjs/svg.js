@@ -10,6 +10,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ### Fixed
 
+- keep the first line of a text in place on `rebuild()` when a descriptive element like `title` comes before it, do not count an empty first line twice and do not add a newline in `text()` if there are several of these elements ([#1362](https://github.com/svgdotjs/svg.js/pull/1362))
 - parse numbers with leading zeros in paths, e.g. `M012 34`, instead of throwing or splitting them into several numbers ([#1359](https://github.com/svgdotjs/svg.js/pull/1359))
 - parse points, view boxes, matrices and other number lists with leading whitespace or without separators between numbers, e.g. `0,0 10-20`, instead of dropping or shifting values ([#1363](https://github.com/svgdotjs/svg.js/pull/1363))
 - resize elements and containers without width or height, e.g. a vertical line, along the other axis instead of writing `NaN` values ([#1357](https://github.com/svgdotjs/svg.js/pull/1357))
