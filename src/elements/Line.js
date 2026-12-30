@@ -18,9 +18,10 @@ export default class Line extends Shape {
 
   // Get array
   array() {
+    // Missing coordinates are 0, e.g. in the ticks of a D3 axis
     return new PointArray([
-      [this.attr('x1'), this.attr('y1')],
-      [this.attr('x2'), this.attr('y2')]
+      [this.attr('x1') ?? 0, this.attr('y1') ?? 0],
+      [this.attr('x2') ?? 0, this.attr('y2') ?? 0]
     ])
   }
 
