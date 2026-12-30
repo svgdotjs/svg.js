@@ -104,6 +104,11 @@ const timeline = new Timeline()
 timeline.reverse().terminate()
 
 new PointArray([[0, 0]]).transformO(new Matrix())
+new Matrix({ scale: [2, 3], skew: [10, 20] })
+// @ts-expect-error A scale array needs both the x and y factors
+new Matrix({ scale: [2] })
+// @ts-expect-error A skew array needs both the x and y angles
+new Matrix({ skew: [10] })
 drawing.gradient('linear').stop(0, '#000')
 
 const lab = new Color([50, 50, 5, 'lab'] as const)

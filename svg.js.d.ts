@@ -613,10 +613,10 @@ declare module '@svgdotjs/svg.js' {
   interface MatrixTransformParam {
     rotate?: number
     flip?: FlipType
-    skew?: ArrayXY | number
+    skew?: [number, number] | number
     skewX?: number
     skewY?: number
-    scale?: ArrayXY | number
+    scale?: [number, number] | number
     scaleX?: number
     scaleY?: number
     shear?: number

@@ -660,18 +660,6 @@ describe('Matrix.js', () => {
         ).toEqual(objectContaining({ px: NaN, py: NaN }))
       })
 
-      it('treats a one-element scale or skew array as uniform', () => {
-        expect(Matrix.formatTransforms({ scale: [2] })).toEqual(
-          objectContaining({ scaleX: 2, scaleY: 2 })
-        )
-        expect(Matrix.formatTransforms({ skew: [30] })).toEqual(
-          objectContaining({ skewX: 30, skewY: 30 })
-        )
-        expect(new Matrix({ scale: [2] }).toString()).toBe(
-          'matrix(2,0,0,2,0,0)'
-        )
-      })
-
       it('preserves zero-valued position aliases', () => {
         expect(Matrix.formatTransforms({ px: 0, py: 0 })).toEqual(
           objectContaining({ px: 0, py: 0 })

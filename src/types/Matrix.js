@@ -20,7 +20,7 @@ export default class Matrix {
     const flipY = o.flip && (flipBoth || o.flip === 'y') ? -1 : 1
     const skewX =
       o.skew && o.skew.length
-        ? (o.skew[0] ?? o.skew[1] ?? 0)
+        ? o.skew[0]
         : isFinite(o.skew)
           ? o.skew
           : isFinite(o.skewX)
@@ -28,7 +28,7 @@ export default class Matrix {
             : 0
     const skewY =
       o.skew && o.skew.length
-        ? (o.skew[1] ?? o.skew[0] ?? 0)
+        ? o.skew[1]
         : isFinite(o.skew)
           ? o.skew
           : isFinite(o.skewY)
@@ -36,7 +36,7 @@ export default class Matrix {
             : 0
     const scaleX =
       o.scale && o.scale.length
-        ? (o.scale[0] ?? o.scale[1] ?? 1) * flipX
+        ? o.scale[0] * flipX
         : isFinite(o.scale)
           ? o.scale * flipX
           : isFinite(o.scaleX)
@@ -44,7 +44,7 @@ export default class Matrix {
             : flipX
     const scaleY =
       o.scale && o.scale.length
-        ? (o.scale[1] ?? o.scale[0] ?? 1) * flipY
+        ? o.scale[1] * flipY
         : isFinite(o.scale)
           ? o.scale * flipY
           : isFinite(o.scaleY)
