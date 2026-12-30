@@ -6,6 +6,12 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ====
 
+## [Unreleased]
+
+### Fixed
+
+- keep the color space separate from the fourth component, so `new Color([50, 50, 5, 'lab']).toArray()` returns `[50, 50, 5, 0, 'lab']`. TypeScript now checks color arrays as tuples with three or four components and limits color space names to `rgb`, `xyz`, `hsl`, `lab`, `lch` and `cmyk` ([#1364](https://github.com/svgdotjs/svg.js/pull/1364))
+
 ## [3.2.13]
 
 ### Fixed

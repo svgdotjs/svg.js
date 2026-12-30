@@ -1,5 +1,7 @@
 import {
   Animator,
+  Color,
+  type ColorSpace,
   Matrix,
   PointArray,
   Rect,
@@ -103,6 +105,32 @@ timeline.reverse().terminate()
 
 new PointArray([[0, 0]]).transformO(new Matrix())
 drawing.gradient('linear').stop(0, '#000')
+
+const lab = new Color([50, 50, 5, 'lab'] as const)
+const components = lab.toArray()
+type ColorSpaces = Expect<
+  Equal<ColorSpace, 'rgb' | 'xyz' | 'hsl' | 'lab' | 'lch' | 'cmyk'>
+>
+type ColorComponents = Expect<
+  Equal<typeof components, [number, number, number, number, ColorSpace]>
+>
+new Color(components)
+new Color([30, 24, 50])
+new Color([50, 50, 5], 'lab')
+new Color([0.1, 0.2, 0.3, 0.4], 'cmyk')
+lab.fromArray([0.1, 0.2, 0.3, 0.4, 'cmyk'])
+// @ts-expect-error A color needs at least three numeric components
+new Color([50, 50, 'lab'])
+// @ts-expect-error The space name must come last
+lab.fromArray([50, 50, 5, 'lab', 'lab'])
+// @ts-expect-error A color has at most four numeric components
+new Color([1, 2, 3, 4, 5])
+// @ts-expect-error Unknown color space in a tuple
+new Color([50, 50, 5, 'lba'])
+// @ts-expect-error Unknown color space passed separately
+new Color([50, 50, 5], 'lba')
+// @ts-expect-error The same color spaces apply to four-component tuples
+lab.fromArray([0.1, 0.2, 0.3, 0.4, 'cymk'])
 
 class Pair {
   constructor(public value: number[] = [0, 0]) {}

@@ -224,13 +224,13 @@ export default class Color {
       Object.assign(this, { _a: a, _b: b, _c: c, _d: d, space })
       // If the user gave us an array, make the color from it
     } else if (a instanceof Array) {
-      this.space = b || (typeof a[3] === 'string' ? a[3] : a[4]) || 'rgb'
+      const hasSpace = typeof a[3] === 'string'
+      this.space = b || (hasSpace ? a[3] : a[4]) || 'rgb'
       Object.assign(this, {
         _a: a[0],
         _b: a[1],
         _c: a[2],
-        // a[3] is the space name for three-component colors, not a fourth component
-        _d: typeof a[3] === 'string' ? 0 : a[3] || 0
+        _d: hasSpace ? 0 : a[3] || 0
       })
     } else if (a instanceof Object) {
       // Set the object up and assign its values directly
