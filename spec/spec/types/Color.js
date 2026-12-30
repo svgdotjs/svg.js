@@ -85,6 +85,13 @@ describe('Color.js', () => {
       expect(color.a).toBe(50)
       expect(color.b).toBe(5)
       expect(color.space).toBe('lab')
+      expect(color.toArray()).toEqual([50, 50, 5, 0, 'lab'])
+    })
+
+    it('keeps the fourth component of a cmyk color from an array', () => {
+      const color = new Color([0.1, 0.2, 0.3, 0.4, 'cmyk'])
+      expect(color.k).toBe(0.4)
+      expect(color.toArray()).toEqual([0.1, 0.2, 0.3, 0.4, 'cmyk'])
     })
 
     it('constructs a color from an array with space given', () => {
