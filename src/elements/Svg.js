@@ -33,7 +33,7 @@ export default class Svg extends Container {
 
   // Add namespaces
   namespace() {
-    if (!this.isRoot()) return this.root().namespace()
+    if (!this.isRoot()) return this.root()?.namespace() ?? this
     return this.attr({ xmlns: svg, version: '1.1' }).attr(
       'xmlns:xlink',
       xlink,

@@ -1,6 +1,6 @@
 /* globals describe, expect, it, jasmine, container */
 
-import { Svg, SVG, Defs } from '../../../src/main.js'
+import { Svg, SVG, Defs, G } from '../../../src/main.js'
 import { svg as ns, xlink } from '../../../src/modules/core/namespaces.js'
 import { getWindow } from '../../../src/utils/window.js'
 
@@ -54,6 +54,34 @@ describe('Svg.js', () => {
     it('returns itself', () => {
       const svg = SVG('<svg />')
       expect(svg.namespace()).toBe(svg)
+    })
+
+    it('returns the root and sets namespaces only there for a nested svg', () => {
+      const root = new Svg()
+      const nested = root.group().nested()
+      root.removeNamespace()
+
+      expect(nested.namespace()).toBe(root)
+      expect(root.attr('xmlns')).toBe(ns)
+      expect(nested.attr('xmlns')).toBe(undefined)
+    })
+
+    it('returns itself without adding namespaces in a detached group', () => {
+      const nested = new G().nested()
+
+      expect(nested.root()).toBe(null)
+      expect(nested.namespace()).toBe(nested)
+      expect(nested.attr('xmlns')).toBe(undefined)
+      expect(nested.attr('version')).toBe(undefined)
+      expect(nested.attr('xmlns:xlink')).toBe(undefined)
+    })
+
+    it('returns itself without adding namespaces in a document fragment', () => {
+      const fragment = getWindow().document.createDocumentFragment()
+      const svg = new Svg().removeNamespace().addTo(fragment)
+
+      expect(svg.namespace()).toBe(svg)
+      expect(svg.attr('xmlns')).toBe(undefined)
     })
 
     it('creates the namespace attributes on the svg', () => {

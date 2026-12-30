@@ -132,6 +132,15 @@ describe('arrange.js', () => {
         expect(g.children()).toEqual([rect, circle, line])
       })
 
+      it('moves past an imported svg in a detached group', () => {
+        const g = new G().svg('<rect/><svg/>')
+        const rect = g.first()
+
+        rect.forward()
+
+        expect(g.last()).toBe(rect)
+      })
+
       it('skips whitespace and comments', () => {
         const { g, rect, circle, line } = importGroup()
 
@@ -170,6 +179,15 @@ describe('arrange.js', () => {
         rect.backward()
 
         expect(g.children()).toEqual([rect, circle, line])
+      })
+
+      it('moves past an imported svg in a detached group', () => {
+        const g = new G().svg('<svg/><rect/>')
+        const rect = g.last()
+
+        rect.backward()
+
+        expect(g.first()).toBe(rect)
       })
 
       it('skips whitespace and comments', () => {
