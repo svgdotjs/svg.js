@@ -182,8 +182,61 @@ describe('pathParser.js', () => {
       ])
     })
 
+    it('keeps only complete segments before malformed input', () => {
+      for (const suffix of [
+        'L30',
+        'L30Z',
+        'X40 50',
+        'L5 1e+',
+        'L5 1e2e3',
+        'L5 1e309',
+        'A5 5 0 21 9 9',
+        'A5 5 0 12 9 9'
+      ]) {
+        expect(pathParser('M0 0L3 4' + suffix))
+          .withContext(suffix)
+          .toEqual([
+            ['M', 0, 0],
+            ['L', 3, 4]
+          ])
+      }
+      expect(pathParser('10 10')).toEqual([])
+      expect(pathParser('M5')).toEqual([])
+    })
+
+    it('does not repeat closepath implicitly', () => {
+      expect(pathParser('M1 1z2 3L4 5')).toEqual([['M', 1, 1], ['Z']])
+    })
+
+    it('keeps relative commands and implicit lines when conversion is disabled', () => {
+      expect(pathParser('m1 1 2 3zM4 5 6 7l8Z', false)).toEqual([
+        ['m', 1, 1],
+        ['l', 2, 3],
+        ['z'],
+        ['M', 4, 5],
+        ['L', 6, 7]
+      ])
+    })
+
+    it('separates adjacent coordinates without losing precision', () => {
+      expect(
+        pathParser('M0.12345678901234567-1.2345678901234567E+2L1.e-3+.75')
+      ).toEqual([
+        ['M', 0.12345678901234566, -123.45678901234567],
+        ['L', 0.001, 0.75]
+      ])
+      expect(pathParser('M1e-1.5L1E+1+2')).toEqual([
+        ['M', 0.1, 0.5],
+        ['L', 10, 2]
+      ])
+    })
+
     it('ignores leading, trailing, and inter-segment delimiters', () => {
       expect(pathParser('   ')).toEqual([])
+      expect(pathParser('M0\r0\fL1 1')).toEqual([
+        ['M', 0, 0],
+        ['L', 1, 1]
+      ])
       expect(pathParser('\n\t M 10 20 L 30 40 \n')).toEqual([
         ['M', 10, 20],
         ['L', 30, 40]

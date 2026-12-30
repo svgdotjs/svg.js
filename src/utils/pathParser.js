@@ -87,165 +87,98 @@ for (let i = 0, il = mlhvqtcsaz.length; i < il; ++i) {
   })(mlhvqtcsaz[i].toUpperCase())
 }
 
-function makeAbsolut(parser) {
-  const command = parser.segment[0]
-  return pathHandlers[command](parser.segment.slice(1), parser.p, parser.p0)
+// Scan one number at a time so that only arc flags need special handling.
+function numberEnd(d, index) {
+  if (d[index] === '+' || d[index] === '-') ++index
+  let pointSeen = false
+  let hasExponent = false
+
+  while (index < d.length) {
+    const code = d.charCodeAt(index)
+    if (code >= 48 && code <= 57) {
+      ++index
+    } else if (code === 46 && !pointSeen && !hasExponent) {
+      // A second decimal point or one after an exponent starts the next number.
+      pointSeen = true
+      ++index
+    } else if (code === 69 || code === 101) {
+      // A sign immediately after E or e belongs to the exponent.
+      hasExponent = true
+      ++index
+      if (d[index] === '+' || d[index] === '-') ++index
+    } else {
+      break
+    }
+  }
+  return index
 }
 
-function segmentComplete(parser) {
+function isDelimiter(token) {
   return (
-    parser.segment.length &&
-    parser.segment.length - 1 ===
-      segmentParameters[parser.segment[0].toUpperCase()]
+    token === ' ' ||
+    token === ',' ||
+    token === '\t' ||
+    token === '\n' ||
+    token === '\r' ||
+    token === '\f'
   )
 }
 
-function startNewSegment(parser, token) {
-  parser.inNumber && finalizeNumber(parser, false)
-  const pathLetter = isPathLetter.test(token)
-
-  if (pathLetter) {
-    parser.segment = [token]
-  } else {
-    const lastCommand = parser.lastCommand
-    const small = lastCommand.toLowerCase()
-    const isSmall = lastCommand === small
-    parser.segment = [small === 'm' ? (isSmall ? 'l' : 'L') : lastCommand]
-  }
-
-  parser.inSegment = true
-  parser.lastCommand = parser.segment[0]
-
-  return pathLetter
-}
-
-function finalizeNumber(parser, inNumber) {
-  if (!parser.inNumber) throw new Error('Parser Error')
-  parser.number && parser.segment.push(parseFloat(parser.number))
-  parser.inNumber = inNumber
-  parser.number = ''
-  parser.pointSeen = false
-  parser.hasExponent = false
-
-  if (segmentComplete(parser)) {
-    finalizeSegment(parser)
-  }
-}
-
-function finalizeSegment(parser) {
-  parser.inSegment = false
-  if (parser.absolute) {
-    parser.segment = makeAbsolut(parser)
-  }
-  parser.segments.push(parser.segment)
-}
-
-function isArcFlag(parser) {
-  if (!parser.segment.length) return false
-  const isArc = parser.segment[0].toUpperCase() === 'A'
-  const length = parser.segment.length
-
-  return isArc && (length === 4 || length === 5)
-}
-
-function isExponential(parser) {
-  return parser.lastToken.toUpperCase() === 'E'
-}
-
-const pathDelimiters = new Set([' ', ',', '\t', '\n', '\r', '\f'])
 export function pathParser(d, toAbsolute = true) {
+  if (!d) return []
+
+  const segments = []
+  const p = new Point()
+  const p0 = new Point()
   let index = 0
-  let token = ''
-  const parser = {
-    segment: [],
-    inNumber: false,
-    number: '',
-    lastToken: '',
-    inSegment: false,
-    segments: [],
-    pointSeen: false,
-    hasExponent: false,
-    absolute: toAbsolute,
-    p0: new Point(),
-    p: new Point()
-  }
+  let command
+  let type
 
-  while (((parser.lastToken = token), (token = d.charAt(index++)))) {
-    if (pathDelimiters.has(token)) {
-      if (parser.inNumber) {
-        finalizeNumber(parser, false)
-      }
-      continue
-    }
-
-    if (!parser.inSegment) {
-      if (startNewSegment(parser, token)) {
-        continue
-      }
-    }
-
-    if (token === '.') {
-      if (parser.pointSeen || parser.hasExponent) {
-        finalizeNumber(parser, false)
-        --index
-        continue
-      }
-      parser.inNumber = true
-      parser.pointSeen = true
-      parser.number += token
-      continue
-    }
-
-    if (!isNaN(parseInt(token))) {
-      // The flags of arcs are the only numbers with a fixed length of one
-      if (isArcFlag(parser)) {
-        parser.inNumber = true
-        parser.number = token
-        finalizeNumber(parser, true)
-        continue
-      }
-
-      parser.inNumber = true
-      parser.number += token
-      continue
-    }
-
-    if (token === '-' || token === '+') {
-      if (parser.inNumber && !isExponential(parser)) {
-        finalizeNumber(parser, false)
-        --index
-        continue
-      }
-      parser.number += token
-      parser.inNumber = true
-      continue
-    }
-
-    if (token.toUpperCase() === 'E') {
-      parser.number += token
-      parser.hasExponent = true
+  while (index < d.length) {
+    const token = d[index]
+    if (isDelimiter(token)) {
+      ++index
       continue
     }
 
     if (isPathLetter.test(token)) {
-      if (parser.inNumber) {
-        finalizeNumber(parser, false)
-      } else if (!segmentComplete(parser)) {
-        throw new Error('parser Error')
-      } else {
-        finalizeSegment(parser)
-      }
-      --index
+      command = token
+      ++index
+    } else if (!command || type === 'Z') {
+      break
+    } else if (command === 'M') {
+      // Additional coordinate pairs after a moveto are implicit lineto commands
+      command = 'L'
+    } else if (command === 'm') {
+      command = 'l'
     }
-  }
 
-  if (parser.inNumber) {
-    finalizeNumber(parser, false)
-  }
+    type = command.toUpperCase()
+    const count = segmentParameters[type]
+    const params = []
+    for (let i = 0; i < count; ++i) {
+      while (isDelimiter(d[index])) ++index
 
-  if (parser.inSegment && segmentComplete(parser)) {
-    finalizeSegment(parser)
-  }
+      // In 0110 the flags are 0 and 1, then x is 10.
+      if (type === 'A' && (i === 3 || i === 4)) {
+        const flag = d[index++]
+        if (flag !== '0' && flag !== '1') return segments
+        params.push(flag === '1' ? 1 : 0)
+        continue
+      }
 
-  return parser.segments
+      // Keep completed segments if this one is incomplete or invalid.
+      const start = index
+      index = numberEnd(d, index)
+      if (index === start) return segments
+      const value = Number(d.slice(start, index))
+      if (!Number.isFinite(value)) return segments
+      params.push(value)
+    }
+
+    segments.push(
+      toAbsolute ? pathHandlers[command](params, p, p0) : [command, ...params]
+    )
+  }
+  return segments
 }
