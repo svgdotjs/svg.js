@@ -762,6 +762,8 @@ declare module '@svgdotjs/svg.js' {
   }
 
   // Color.js
+  type ColorSpace = 'rgb' | 'xyz' | 'hsl' | 'lab' | 'lch' | 'cmyk'
+
   interface ColorLike {
     r: number
     g: number
@@ -780,10 +782,13 @@ declare module '@svgdotjs/svg.js' {
     m: number
     k: number
 
-    space: string
+    space: ColorSpace
   }
 
   type ColorAlias = string | ColorLike
+  type ColorArray =
+    | readonly [number, number, number, ColorSpace?]
+    | readonly [number, number, number, number, ColorSpace?]
 
   class Color implements ColorLike {
     r: number
@@ -803,12 +808,12 @@ declare module '@svgdotjs/svg.js' {
     m: number
     k: number
 
-    space: string
+    space: ColorSpace
     constructor()
-    constructor(color: ColorAlias, space?: string)
-    constructor(a: number, b: number, c: number, space?: string)
-    constructor(a: number, b: number, c: number, d: number, space?: string)
-    constructor(a: number[], space?: string)
+    constructor(color: ColorAlias, space?: ColorSpace)
+    constructor(a: number, b: number, c: number, space?: ColorSpace)
+    constructor(a: number, b: number, c: number, d: number, space?: ColorSpace)
+    constructor(a: ColorArray, space?: ColorSpace)
 
     rgb(): Color
     lab(): Color
@@ -819,10 +824,10 @@ declare module '@svgdotjs/svg.js' {
     toHex(): string
     toString(): string
     toRgb(): string
-    toArray(): any[]
+    toArray(): [number, number, number, number, ColorSpace]
 
     to(a: any): Morphable
-    fromArray(a: any): this
+    fromArray(a: ColorArray): this
 
     static random(mode: 'sine', time?: number): Color
     static random(mode?: string): Color
