@@ -2,6 +2,8 @@ import {
   Animator,
   Color,
   type ColorSpace,
+  type Dom,
+  type Element,
   Matrix,
   PointArray,
   Rect,
@@ -39,6 +41,18 @@ rect.css('fontSize', '12px')
 rect.css('font-size', null)
 rect.css({ strokeWidth: '2px', fill: null })
 const fontSize: string = rect.css('fontSize')
+
+type NextSibling = Expect<Equal<ReturnType<Dom['next']>, Element | undefined>>
+type PreviousSibling = Expect<
+  Equal<ReturnType<Dom['prev']>, Element | undefined>
+>
+const next = rect.next()
+if (next) next.fill('#f06')
+rect.prev()?.fill('#f06')
+// @ts-expect-error The last element has no next sibling
+rect.next().fill('#f06')
+// @ts-expect-error The first element has no previous sibling
+rect.prev().fill('#f06')
 
 rect.on('dragover', (event) => {
   type DragEventIsInferred = Expect<Equal<typeof event, DragEvent>>
