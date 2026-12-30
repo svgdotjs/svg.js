@@ -1,4 +1,4 @@
-import { makeInstance } from '../../utils/adopter.js'
+import { adopt, makeInstance } from '../../utils/adopter.js'
 import { registerMethods } from '../../utils/methods.js'
 
 // Get all siblings, including myself
@@ -11,33 +11,32 @@ export function position() {
   return this.parent().index(this)
 }
 
-// Get the next element (will return null if there is none)
+// Get the next element (will return undefined if there is none)
 export function next() {
-  return this.siblings()[this.position() + 1]
+  return adopt(this.node.nextElementSibling) || undefined
 }
 
-// Get the next element (will return null if there is none)
+// Get the previous element (will return undefined if there is none)
 export function prev() {
-  return this.siblings()[this.position() - 1]
+  return adopt(this.node.previousElementSibling) || undefined
 }
 
 // Send given element one step forward
 export function forward() {
-  const i = this.position()
-  const p = this.parent()
+  const next = this.next()
 
-  // move node one step forward
-  p.add(this.remove(), i + 1)
+  // move node behind the next element
+  if (next) next.after(this)
 
   return this
 }
 
 // Send given element one step backward
 export function backward() {
-  const i = this.position()
-  const p = this.parent()
+  const prev = this.prev()
 
-  p.add(this.remove(), i ? i - 1 : 0)
+  // move node in front of the previous element
+  if (prev) prev.before(this)
 
   return this
 }

@@ -4,6 +4,24 @@ import { G, Line } from '../../../../src/main.js'
 
 describe('arrange.js', () => {
   describe('Dom', () => {
+    // Imported groups keep the whitespace and comments between their elements
+    const importGroup = () => {
+      const g = new G()
+        .svg(
+          `<g>
+            <!-- shapes -->
+            <rect />
+            <circle />
+            <!-- last one -->
+            <line />
+          </g>`
+        )
+        .first()
+      const [rect, circle, line] = g.children()
+
+      return { g, rect, circle, line }
+    }
+
     describe('siblings()', () => {
       it('returns all siblings including the node itself', () => {
         const g = new G()
@@ -43,6 +61,21 @@ describe('arrange.js', () => {
 
         expect(rect.next()).toBe(undefined)
       })
+
+      it('skips whitespace and comments', () => {
+        const { rect, circle, line } = importGroup()
+
+        expect(rect.next()).toBe(circle)
+        expect(circle.next()).toBe(line)
+        expect(line.next()).toBe(undefined)
+      })
+
+      it('works on text nodes', () => {
+        const { g, rect } = importGroup()
+
+        expect(g.first().next()).toBe(rect)
+        expect(g.last().next()).toBe(undefined)
+      })
     })
 
     describe('prev()', () => {
@@ -58,6 +91,14 @@ describe('arrange.js', () => {
         const g = new G()
         const rect = g.rect(100, 100)
 
+        expect(rect.prev()).toBe(undefined)
+      })
+
+      it('skips whitespace and comments', () => {
+        const { rect, circle, line } = importGroup()
+
+        expect(line.prev()).toBe(circle)
+        expect(circle.prev()).toBe(rect)
         expect(rect.prev()).toBe(undefined)
       })
     })
@@ -90,6 +131,16 @@ describe('arrange.js', () => {
 
         expect(g.children()).toEqual([rect, circle, line])
       })
+
+      it('skips whitespace and comments', () => {
+        const { g, rect, circle, line } = importGroup()
+
+        rect.forward()
+        expect(g.children()).toEqual([circle, rect, line])
+
+        rect.forward()
+        expect(g.children()).toEqual([circle, line, rect])
+      })
     })
 
     describe('backward()', () => {
@@ -119,6 +170,16 @@ describe('arrange.js', () => {
         rect.backward()
 
         expect(g.children()).toEqual([rect, circle, line])
+      })
+
+      it('skips whitespace and comments', () => {
+        const { g, rect, circle, line } = importGroup()
+
+        line.backward()
+        expect(g.children()).toEqual([rect, line, circle])
+
+        line.backward()
+        expect(g.children()).toEqual([line, rect, circle])
       })
     })
 
