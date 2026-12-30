@@ -1285,8 +1285,8 @@ declare module '@svgdotjs/svg.js' {
     // prototype method register in arrange.js
     siblings(): List<Element>
     position(): number
-    next(): Element
-    prev(): Element
+    next(): Element | undefined
+    prev(): Element | undefined
     forward(): this
     backward(): this
     front(): this
@@ -1562,7 +1562,6 @@ declare module '@svgdotjs/svg.js' {
     matrixify(): Matrix
     memory(): object
     move(x: NumberAlias, y: NumberAlias): this
-    next(): Element
     // off(events?: string | Event[], cb?: EventListener | number): this;
     // on(event: string, cb: Function, context?: object): this;
     toRoot(): Svg
@@ -1587,7 +1586,6 @@ declare module '@svgdotjs/svg.js' {
     point(point: Point): Point
     point(x: number, y: number): Point
     position(): number
-    prev(): Element
     rbox(element?: Element): Box
     reference(type: string): Element
     remember(name: string, value: any): this

@@ -17,6 +17,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 - keep completed path segments before an incomplete command, unknown letter or invalid arc flag. For example, `M0 0L3 4X40 50` now ends at `(3, 4)` instead of `(3, 440)` ([#1366](https://github.com/svgdotjs/svg.js/pull/1366))
 - keep the color space separate from the fourth component, so `new Color([50, 50, 5, 'lab']).toArray()` returns `[50, 50, 5, 0, 'lab']`. TypeScript now checks color arrays as tuples with three or four components and limits color space names to `rgb`, `xyz`, `hsl`, `lab`, `lch` and `cmyk` ([#1364](https://github.com/svgdotjs/svg.js/pull/1364))
 - skip text nodes and comments in `next()`, `prev()`, `forward()` and `backward()`. Moving a `tspan` past another `tspan` also crosses any text between them, which can change the displayed text ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))
+- include `undefined` in the TypeScript return types of `next()` and `prev()` when there is no sibling element ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))
 - avoid throwing when accessing or moving past an imported `<svg>` in a detached group or document fragment without a root SVG ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))
 
 ## [3.2.13]
