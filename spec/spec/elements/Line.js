@@ -30,6 +30,17 @@ describe('Line.js', () => {
         [3, 4]
       ])
     })
+
+    it('uses 0 for missing coordinates', () => {
+      expect(new Line().array()).toEqual([
+        [0, 0],
+        [0, 0]
+      ])
+      expect(new Line({ y2: 6 }).array()).toEqual([
+        [0, 0],
+        [0, 6]
+      ])
+    })
   })
 
   describe('move()', () => {
@@ -49,6 +60,18 @@ describe('Line.js', () => {
           height: 2
         })
       )
+    })
+
+    it('moves both ends of a line with missing coordinates', () => {
+      const canvas = SVG().addTo(container)
+      const line = canvas.put(new Line({ x2: 100, y2: 50 }))
+      line.move(10, 20)
+      expect(line.attr(['x1', 'y1', 'x2', 'y2'])).toEqual({
+        x1: 10,
+        y1: 20,
+        x2: 110,
+        y2: 70
+      })
     })
   })
 
@@ -115,6 +138,18 @@ describe('Line.js', () => {
           y: 2
         })
       )
+    })
+
+    it('sets the size of a line with missing coordinates', () => {
+      const canvas = SVG().addTo(container)
+      const line = canvas.put(new Line({ x2: 100, y2: 50 }))
+      line.size(10, 20)
+      expect(line.attr(['x1', 'y1', 'x2', 'y2'])).toEqual({
+        x1: 0,
+        y1: 0,
+        x2: 10,
+        y2: 20
+      })
     })
 
     it('changes height proportionally', () => {
