@@ -609,6 +609,14 @@ describe('Runner.js', () => {
 
         expect(runner.loops(0.3).loops()).toBe(0.3)
       })
+      it('does not count the time waited between loops', () => {
+        var runner = new Runner(100).loop(3, false, 300)
+
+        expect(runner.time(100).loops()).toBe(1)
+        expect(runner.time(150).loops()).toBe(1)
+        expect(runner.time(399).loops()).toBe(1)
+        expect(runner.time(450).loops()).toBe(1.5)
+      })
     })
 
     describe('progress()', () => {
@@ -725,6 +733,14 @@ describe('Runner.js', () => {
         runner.step(1000)
         expect(runner.position(0.3).position()).toBeCloseTo(0.3)
         expect(spy.calls.mostRecent().args[0]).toBeCloseTo(0.3)
+      })
+
+      it('sets the position in the current loop while waiting', () => {
+        var runner = new Runner(100).loop(3, true, 300)
+
+        // The first loop runs forwards, the second backwards
+        expect(runner.time(350).position(0.2).time()).toBe(20)
+        expect(runner.time(750).position(0.2).time()).toBe(480)
       })
 
       it('accepts falsy and truthy values as reverse state', () => {

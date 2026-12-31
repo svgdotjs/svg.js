@@ -216,7 +216,8 @@ export default class Runner extends EventTarget {
     if (p == null) {
       const loopsDone = Math.floor(this._time / loopDuration)
       const relativeTime = this._time - loopsDone * loopDuration
-      const position = relativeTime / this._duration
+      // The loop stays complete while waiting for the next one
+      const position = Math.min(relativeTime / this._duration, 1)
       return Math.min(loopsDone + position, this._times)
     }
     const whole = Math.floor(p)
@@ -272,7 +273,7 @@ export default class Runner extends EventTarget {
 
     // Work out the loops done and add the position to the loops done
     // A finished runner has all loops done but is still in its last one
-    const loopsDone = Math.min(Math.floor(this.loops()), t - 1)
+    const loopsDone = Math.min(Math.floor(x / (d + w)), t - 1)
 
     // A loop runs backwards when it is a swinging return trip or the runner is
     // reversed, but not when both apply because they cancel out
