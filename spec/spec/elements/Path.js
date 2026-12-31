@@ -30,6 +30,31 @@ describe('Path.js', () => {
         ['L', 3, 4]
       ])
     })
+
+    it('reads the d attribute again after it was changed with attr()', () => {
+      path.plot('M0 0 L10 10').array()
+      path.attr('d', 'M5 5 L20 20')
+      expect(path.array()).toEqual([
+        ['M', 5, 5],
+        ['L', 20, 20]
+      ])
+      path.attr({ d: 'M0 0 L10 10' })
+      expect(path.array()).not.toEqual([
+        ['M', 5, 5],
+        ['L', 20, 20]
+      ])
+    })
+
+    it('does not return the old array after the d attribute was removed', () => {
+      const array = path.plot('M5 5 L20 20').array()
+      path.attr('d', null)
+      expect(path.array()).not.toEqual(array)
+    })
+
+    it('keeps the cached array when the shape is moved', () => {
+      const array = path.plot('M0 0 L10 10').array()
+      expect(path.move(5, 5).array()).toBe(array)
+    })
   })
 
   describe('clear()', () => {
@@ -72,6 +97,16 @@ describe('Path.js', () => {
           height: 50
         })
       )
+    })
+
+    it('moves the shape which was set with attr()', () => {
+      const canvas = SVG().addTo(container)
+      const path = canvas.path('M0 0 L10 10').move(1, 1)
+      path.attr('d', 'M5 5 L20 20').move(0, 0)
+      expect(path.array()).toEqual([
+        ['M', 0, 0],
+        ['L', 15, 15]
+      ])
     })
   })
 

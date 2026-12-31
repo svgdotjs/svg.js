@@ -29,6 +29,14 @@ export function getAttribute(node, name) {
     : value
 }
 
+// Paths, polygons and polylines cache their parsed geometry. move() and size() write
+// that same array back, so only drop it when the value comes from somewhere else
+function clearGeometryCache(element, attr, val) {
+  if ((attr === 'd' || attr === 'points') && element._array !== val) {
+    delete element._array
+  }
+}
+
 // Set svg element attribute
 export default function attr(attr, val, ns) {
   // act as full getter
@@ -55,6 +63,7 @@ export default function attr(attr, val, ns) {
     for (val in attr) this.attr(val, attr[val])
   } else if (val === null) {
     // remove value
+    clearGeometryCache(this, attr, val)
     if (attr === 'href') this.node.removeAttributeNS(xlink, attr)
     this.node.removeAttribute(attr)
   } else if (val == null) {
@@ -66,6 +75,8 @@ export default function attr(attr, val, ns) {
         ? parseFloat(val)
         : val
   } else {
+    clearGeometryCache(this, attr, val)
+
     // Loop through hooks and execute them to convert value
     val = hooks.reduce((_val, hook) => {
       return hook(attr, _val, this)
