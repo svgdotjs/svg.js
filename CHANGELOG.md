@@ -19,6 +19,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 - skip text nodes and comments in `next()`, `prev()`, `forward()` and `backward()`. Moving a `tspan` past another `tspan` also crosses any text between them, which can change the displayed text ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))
 - include `undefined` in the TypeScript return types of `next()` and `prev()` when there is no sibling element ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))
 - avoid throwing when accessing or moving past an imported `<svg>` in a detached group or document fragment without a root SVG ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))
+- animate `attr()` and `css()` to text with spaces or commas, e.g. `hsl(120, 50%, 50%)` or `Arial, sans-serif`, instead of throwing or writing an empty path. The value changes at the end, like other text ([#1372](https://github.com/svgdotjs/svg.js/pull/1372))
 
 ## [3.2.13]
 

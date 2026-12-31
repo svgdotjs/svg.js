@@ -247,6 +247,23 @@ describe('Morphable.js', () => {
       expect(morpher.at(0.5)).toEqual([2, 3, 4, 5])
     })
 
+    for (const [text, type] of [
+      ['M0 0L10 10', PathArray],
+      [' m.5,.5 9-9z', PathArray],
+      ['5 10', SVGArray],
+      ['5px, 10px', SVGArray],
+      ['-1e3 +.5', SVGArray],
+      ['hsl(120, 50%, 50%)', NonMorphable],
+      ['rgba(255, 0, 0, 0.5)', NonMorphable],
+      ['Arial, sans-serif', NonMorphable],
+      ['xMidYMid slice', NonMorphable],
+      ['50% 50%', NonMorphable]
+    ]) {
+      it(`uses ${type.name} for the string '${text}'`, () => {
+        expect(new Morphable().to(text).type()).toBe(type)
+      })
+    }
+
     it('creates a morphable from an array', () => {
       const morpher = new Morphable().from([0, 1, 2, 3]).to([4, 5, 6, 7])
 
