@@ -315,6 +315,24 @@ describe('containerGeometry.js', () => {
       vertical.size(30)
       expect(vertical.bbox()).toEqual(new Box(10, 20, 0, 50))
     })
+
+    it('ignores elements that cannot be transformed', () => {
+      const canvas = SVG().addTo(container)
+      const g = canvas.group()
+
+      const title = g.element('title').words('Title')
+      g.rect(100, 200).move(10, 20)
+      const animate = g.element('animate')
+
+      g.size(50, 50)
+      expect(g.bbox()).toEqual(new Box(10, 20, 50, 50))
+
+      g.width(100).height(80)
+      expect(g.bbox()).toEqual(new Box(10, 20, 100, 80))
+
+      expect(title.attr('transform')).toBe(undefined)
+      expect(animate.attr('transform')).toBe(undefined)
+    })
   })
 
   describe('width()', () => {

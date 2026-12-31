@@ -68,6 +68,9 @@ export function size(width, height, box = this.bbox()) {
   const scaleY = box.height === 0 ? 1 : p.height / box.height
 
   this.children().forEach((child) => {
+    // Skip elements that cannot be transformed, e.g. title
+    if (!child.scale) return
+
     const o = new Point(box).transform(new Matrix(child).inverse())
     child.scale(scaleX, scaleY, o.x, o.y)
   })
