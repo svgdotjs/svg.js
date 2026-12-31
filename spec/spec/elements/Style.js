@@ -54,6 +54,14 @@ describe('Style.js', () => {
       expect(style.node.textContent).toBe('#id{font-size:15;}')
     })
 
+    it('keeps the names of custom properties', () => {
+      const style = new Style()
+      style.rule(':root', { '--myColor': 'red', backgroundColor: 'blue' })
+      expect(style.node.textContent).toBe(
+        ':root{--myColor:red;background-color:blue;}'
+      )
+    })
+
     it('adds only selector when no obj was given', () => {
       const style = new Style()
       style.rule('#id')

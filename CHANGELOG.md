@@ -14,6 +14,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 
 ### Fixed
 
+- keep the names of custom properties like `--myColor` in `style.rule()` instead of writing `--my-color`, as `css()` already does ([#1371](https://github.com/svgdotjs/svg.js/pull/1371))
 - keep completed path segments before an incomplete command, unknown letter or invalid arc flag. For example, `M0 0L3 4X40 50` now ends at `(3, 4)` instead of `(3, 440)` ([#1366](https://github.com/svgdotjs/svg.js/pull/1366))
 - keep the color space separate from the fourth component, so `new Color([50, 50, 5, 'lab']).toArray()` returns `[50, 50, 5, 0, 'lab']`. TypeScript now checks color arrays as tuples with three or four components and limits color space names to `rgb`, `xyz`, `hsl`, `lab`, `lch` and `cmyk` ([#1364](https://github.com/svgdotjs/svg.js/pull/1364))
 - skip text nodes and comments in `next()`, `prev()`, `forward()` and `backward()`. Moving a `tspan` past another `tspan` also crosses any text between them, which can change the displayed text ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))

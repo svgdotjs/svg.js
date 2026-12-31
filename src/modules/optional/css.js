@@ -1,8 +1,6 @@
 import { isBlank } from '../core/regex.js'
 import { registerMethods } from '../../utils/methods.js'
-import { unCamelCase } from '../../utils/utils.js'
-
-const cssName = (name) => (name.startsWith('--') ? name : unCamelCase(name))
+import { cssName } from '../../utils/utils.js'
 
 // Dynamic style generator
 export function css(style, val) {
