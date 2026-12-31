@@ -20,6 +20,31 @@ describe('Polygon.js', () => {
         [3, 4]
       ])
     })
+
+    it('reads the points attribute again after it was changed with attr()', () => {
+      poly.plot('0,0 10,10').array()
+      poly.attr('points', '5,5 20,20')
+      expect(poly.array()).toEqual([
+        [5, 5],
+        [20, 20]
+      ])
+      poly.attr({ points: '0,0 10,10' })
+      expect(poly.array()).not.toEqual([
+        [5, 5],
+        [20, 20]
+      ])
+    })
+
+    it('does not return the old array after the points attribute was removed', () => {
+      const array = poly.plot('5,5 20,20').array()
+      poly.attr('points', null)
+      expect(poly.array()).not.toEqual(array)
+    })
+
+    it('keeps the cached array when the shape is moved', () => {
+      const array = poly.plot('0,0 10,10').array()
+      expect(poly.move(5, 5).array()).toBe(array)
+    })
   })
 
   describe('clear()', () => {
@@ -47,6 +72,16 @@ describe('Polygon.js', () => {
           height: 50
         })
       )
+    })
+
+    it('moves the shape which was set with attr()', () => {
+      const canvas = SVG().addTo(container)
+      const poly = canvas.polygon('0,0 10,10').move(1, 1)
+      poly.attr('points', '5,5 20,20').move(0, 0)
+      expect(poly.array()).toEqual([
+        [0, 0],
+        [15, 15]
+      ])
     })
   })
 
