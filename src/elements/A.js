@@ -46,8 +46,10 @@ registerMethods({
         return this.remove()
       }
 
-      const index = parent.index(link)
-      parent.add(this, index)
+      // the link can contain other elements, which have to stay, too
+      while (link.node.firstChild) {
+        parent.node.insertBefore(link.node.firstChild, link.node)
+      }
 
       link.remove()
       return this

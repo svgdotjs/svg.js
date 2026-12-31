@@ -80,6 +80,27 @@ describe('A.js', () => {
         expect(link.parent()).toBe(null)
       })
 
+      it('keeps the other elements of the link in place', () => {
+        const group = new G()
+        const before = group.rect(100, 100)
+        const link = group.link(url)
+        const after = group.rect(100, 100)
+        const button = link.rect(100, 100)
+        const label = link.plain('label')
+        const icon = link.circle(10)
+
+        label.unlink()
+
+        expect(link.parent()).toBe(null)
+        expect([...group.children()]).toEqual([
+          before,
+          button,
+          label,
+          icon,
+          after
+        ])
+      })
+
       it("removes also the link when link wasn't in document", () => {
         const link = new A().to(url)
         const rect = link.rect(100, 100)
