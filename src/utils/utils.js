@@ -43,6 +43,11 @@ export function unCamelCase(s) {
   })
 }
 
+// Get the css name of a property. Custom properties like --myColor are case sensitive
+export function cssName(name) {
+  return name.startsWith('--') ? name : unCamelCase(name)
+}
+
 // Capitalize first letter of a string
 export function capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1)

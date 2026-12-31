@@ -1,6 +1,6 @@
 import { nodeOrNew, register } from '../utils/adopter.js'
 import { registerMethods } from '../utils/methods.js'
-import { unCamelCase } from '../utils/utils.js'
+import { cssName } from '../utils/utils.js'
 import Element from './Element.js'
 
 function cssRule(selector, rule) {
@@ -10,7 +10,7 @@ function cssRule(selector, rule) {
   let ret = selector + '{'
 
   for (const i in rule) {
-    ret += unCamelCase(i) + ':' + rule[i] + ';'
+    ret += cssName(i) + ':' + rule[i] + ';'
   }
 
   ret += '}'
