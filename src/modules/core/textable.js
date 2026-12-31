@@ -26,7 +26,7 @@ export function x(x, box = this.bbox()) {
     return box.x
   }
 
-  return this.attr('x', this.attr('x') + x - box.x)
+  return this.attr('x', this.attr('x') + Number(x) - box.x)
 }
 
 // Move over y-axis
@@ -35,7 +35,7 @@ export function y(y, box = this.bbox()) {
     return box.y
   }
 
-  return this.attr('y', this.attr('y') + y - box.y)
+  return this.attr('y', this.attr('y') + Number(y) - box.y)
 }
 
 export function move(x, y, box = this.bbox()) {
@@ -48,7 +48,7 @@ export function cx(x, box = this.bbox()) {
     return box.cx
   }
 
-  return this.attr('x', this.attr('x') + x - box.cx)
+  return this.attr('x', this.attr('x') + Number(x) - box.cx)
 }
 
 // Move center over y-axis
@@ -57,7 +57,7 @@ export function cy(y, box = this.bbox()) {
     return box.cy
   }
 
-  return this.attr('y', this.attr('y') + y - box.cy)
+  return this.attr('y', this.attr('y') + Number(y) - box.cy)
 }
 
 export function center(x, y, box = this.bbox()) {

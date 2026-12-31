@@ -21,6 +21,12 @@ describe('textable.js', () => {
       expect(text.bbox().x).toBe(123)
     })
 
+    it('sets the x value with a numeric string', () => {
+      text.ax(10)
+      const expected = text.x(-7.5).attr('x')
+      expect(text.ax(10).x('-7.5').attr('x')).toBe(expected)
+    })
+
     it('sets the value of all lines', () => {
       text.x(200)
       text.each(function () {
@@ -46,6 +52,12 @@ describe('textable.js', () => {
     it('sets the y value of the bbox with the first argument on a text', () => {
       text.y(123)
       expect(text.bbox().y).toBe(123)
+    })
+
+    it('sets the y value with a numeric string', () => {
+      text.ay(10)
+      const expected = text.y(-7.5).attr('y')
+      expect(text.ay(10).y('-7.5').attr('y')).toBe(expected)
     })
 
     it('sets the y position of first line', () => {
@@ -156,6 +168,12 @@ describe('textable.js', () => {
       expect(box.cx).toBeCloseTo(box.x + box.width / 2)
     })
 
+    it('sets the cx value with a numeric string', () => {
+      text.ax(10)
+      const expected = text.cx(-7.5).attr('x')
+      expect(text.ax(10).cx('-7.5').attr('x')).toBe(expected)
+    })
+
     it('returns the value of cx without an argument with Tspan', () => {
       var box = tspan.bbox()
       expect(tspan.cx()).toBeCloseTo(box.x + box.width / 2)
@@ -169,6 +187,12 @@ describe('textable.js', () => {
   })
 
   describe('cy()', () => {
+    it('sets the cy value with a numeric string', () => {
+      text.ay(10)
+      const expected = text.cy(-7.5).attr('y')
+      expect(text.ay(10).cy('-7.5').attr('y')).toBe(expected)
+    })
+
     it('returns the value of cy without an argument with Tspan', () => {
       var box = tspan.bbox()
       expect(tspan.cy()).toBe(box.cy)
