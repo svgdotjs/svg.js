@@ -1605,6 +1605,47 @@ describe('Runner.js', () => {
           expect(element.attr('stroke-width')).toBe(5)
         })
 
+        it('keeps the value until the end if the target is text with spaces or commas', () => {
+          const from = { fill: '#ff0000', 'font-family': 'Times New Roman' }
+          const to = {
+            fill: 'hsl(120, 50%, 50%)',
+            'font-family': 'Arial, sans-serif'
+          }
+          const element = new Rect().attr({ ...from, x: 0 })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ ...to, x: 100 })
+
+          runner.step(50)
+          expect(element.attr(['fill', 'font-family', 'x'])).toEqual({
+            ...from,
+            x: 50
+          })
+
+          runner.step(50)
+          expect(element.attr(['fill', 'font-family', 'x'])).toEqual({
+            ...to,
+            x: 100
+          })
+        })
+
+        it('uses the target from the start when text changes to a list or path', () => {
+          const from = { d: 'none', 'stroke-dasharray': 'none' }
+          const to = { d: 'M0 0L10 10 ', 'stroke-dasharray': '10 20' }
+          const element = new Rect().attr({ ...from, 'stroke-width': 0 })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.attr({ ...to, 'stroke-width': 10 })
+
+          runner.step(50)
+          expect(
+            element.attr(['d', 'stroke-dasharray', 'stroke-width'])
+          ).toEqual({ ...to, 'stroke-width': 5 })
+
+          runner.step(50)
+          expect(
+            element.attr(['d', 'stroke-dasharray', 'stroke-width'])
+          ).toEqual({ ...to, 'stroke-width': 10 })
+        })
+
         it('it also works when the object contains other morphable values', () => {
           const element = new Rect().fill('#fff').stroke('#000')
           const runner = new Runner(100).ease('-').element(element)

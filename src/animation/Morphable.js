@@ -1,14 +1,16 @@
 import { Ease } from './Controller.js'
-import {
-  delimiter,
-  numberAndUnit,
-  isPathLetter
-} from '../modules/core/regex.js'
+import { delimiter, numberAndUnit } from '../modules/core/regex.js'
 import { extend } from '../utils/adopter.js'
 import Color from '../types/Color.js'
 import PathArray from '../types/PathArray.js'
 import SVGArray from '../types/SVGArray.js'
 import SVGNumber from '../types/SVGNumber.js'
+
+// A path starts with a moveto command, e.g. M0 0L10 10
+const isPath = /^[\s,]*m[\s,]*[\d.+-]/i
+
+// A list only has numbers, e.g. 5 10 or 5px,10px
+const isNumberList = /^(?:[\d\s,.+-]|e[+-]?\d|px)+$/i
 
 export const getClassForType = (value) => {
   const type = typeof value
@@ -19,7 +21,12 @@ export const getClassForType = (value) => {
     if (Color.isColor(value)) {
       return Color
     } else if (delimiter.test(value)) {
-      return isPathLetter.test(value) ? PathArray : SVGArray
+      // Other text, e.g. hsl(120, 50%, 50%) or Arial, sans-serif, can't be morphed
+      return isPath.test(value)
+        ? PathArray
+        : isNumberList.test(value)
+          ? SVGArray
+          : NonMorphable
     } else if (numberAndUnit.test(value)) {
       return SVGNumber
     } else {
@@ -252,10 +259,15 @@ export class ObjectBag {
       // The types differ, so we overwrite the new type with the old one
       // And initialize it with the types default (e.g. black for color or 0 for number)
       // Values which can't be morphed (e.g. none) have no default, so we keep our own
-      const defaultObject =
+      let defaultObject =
         other[i + 1] === NonMorphable
           ? [new values[i + 1](values.slice(i + 3, i + toDelete))]
           : new other[i + 1]().toArray()
+
+      // The default of a list or path has another length, so start at the target
+      if (defaultObject.length !== other[i + 2]) {
+        defaultObject = other.slice(i + 3, i + 3 + other[i + 2])
+      }
 
       values.splice(
         i,
