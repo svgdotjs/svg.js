@@ -12,12 +12,12 @@ export function ry(ry) {
 
 // Move over x-axis
 export function x(x) {
-  return x == null ? this.cx() - this.rx() : this.cx(x + this.rx())
+  return x == null ? this.cx() - this.rx() : this.cx(Number(x) + this.rx())
 }
 
 // Move over y-axis
 export function y(y) {
-  return y == null ? this.cy() - this.ry() : this.cy(y + this.ry())
+  return y == null ? this.cy() - this.ry() : this.cy(Number(y) + this.ry())
 }
 
 // Move by center over x-axis

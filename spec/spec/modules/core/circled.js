@@ -34,6 +34,11 @@ describe('circled.js', () => {
       expect(element.bbox().x).toBe(50)
     })
 
+    it('sets x position with a numeric string', () => {
+      element.x('-7.5')
+      expect(element.attr('cx')).toBe(17.5)
+    })
+
     it('gets the x position', () => {
       element.x(50)
       expect(element.x()).toBe(50)
@@ -45,6 +50,11 @@ describe('circled.js', () => {
       element = SVG().addTo(container).ellipse(50, 50)
       expect(element.y(50)).toBe(element)
       expect(element.bbox().y).toBe(50)
+    })
+
+    it('sets y position with a numeric string', () => {
+      element.y('-7.5')
+      expect(element.attr('cy')).toBe(17.5)
     })
 
     it('gets the y position', () => {
