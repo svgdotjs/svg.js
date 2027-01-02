@@ -10,6 +10,7 @@ import {
   proportionalSize,
   getOrigin
 } from '../../../src/utils/utils.js'
+import Matrix from '../../../src/types/Matrix.js'
 
 const { any } = jasmine
 
@@ -167,6 +168,20 @@ describe('utils.js', function () {
 
     it('gets the origin from {x, y}', function () {
       var origin = { origin: { x: 10, y: 20 } }
+      expect(getOrigin(origin, el)).toEqual([10, 20])
+    })
+
+    it('gets the origin from around', function () {
+      expect(getOrigin({ around: [10, 20] }, el)).toEqual([10, 20])
+      expect(getOrigin({ around: { x: 0, y: 0 } }, el)).toEqual([0, 0])
+    })
+
+    it('does not use the around() method of a matrix as origin', function () {
+      expect(getOrigin(new Matrix(), el)).toEqual([400, 450])
+    })
+
+    it('prefers origin over around', function () {
+      var origin = { origin: [10, 20], around: [30, 40] }
       expect(getOrigin(origin, el)).toEqual([10, 20])
     })
 

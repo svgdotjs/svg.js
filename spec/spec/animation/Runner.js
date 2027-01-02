@@ -2015,6 +2015,67 @@ describe('Runner.js', () => {
           }
         })
 
+        it('finishes relative flips, scales, skews and rotations at the direct transform matrix', () => {
+          const transforms = [
+            { flip: 'x' },
+            { flip: 'y' },
+            { flip: 'both' },
+            { scale: -1 },
+            { scale: [1, -1], rotate: 30 },
+            { skew: [0, 20] },
+            { skew: [10, 20] },
+            { theta: 45 },
+            { rotate: 200 },
+            { rotate: 720 }
+          ]
+
+          for (const transform of transforms) {
+            const element = new Rect({ width: 100, height: 50 })
+            const runner = new Runner(100).ease('-').element(element)
+            const expected = new Matrix({ ...transform, origin: [10, 20] })
+            runner.transform({ ...transform, origin: [10, 20] }, true)
+            runner.step(100)
+            jasmine.RequestAnimationFrame.tick(1)
+
+            for (const prop of 'abcdef') {
+              expect(element.matrix()[prop])
+                .withContext(`${prop} of ${JSON.stringify(transform)}`)
+                .toBeCloseTo(expected[prop], 10)
+            }
+          }
+        })
+
+        it('flips vertically without turning the element', () => {
+          const element = new Rect({ width: 100, height: 50 })
+          const runner = new Runner(100).ease('-').element(element)
+          runner.transform({ flip: 'y', origin: [0, 0] }, true)
+          runner.step(25)
+          jasmine.RequestAnimationFrame.tick(1)
+
+          const expected = new Matrix(1, 0, 0, 0.5, 0, 0)
+          for (const prop of 'abcdef') {
+            expect(element.matrix()[prop]).toBeCloseTo(expected[prop], 10)
+          }
+        })
+
+        it('keeps flipping when a controller has already mirrored the element', () => {
+          const element = new Rect({ width: 100, height: 50 })
+          const controller = (current, target) =>
+            current + 0.6 * (target - current)
+          const runner = new Runner(controller).element(element)
+          runner.transform({ flip: 'y', origin: [0, 0] }, true)
+
+          // scaleY goes from 1 to -0.2 and then to -0.68
+          runner.step(16)
+          runner.step(16)
+          jasmine.RequestAnimationFrame.tick(1)
+
+          const expected = new Matrix(1, 0, 0, -0.68, 0, 0)
+          for (const prop of 'abcdef') {
+            expect(element.matrix()[prop]).toBeCloseTo(expected[prop], 10)
+          }
+        })
+
         it('moves a later rotation origin with an earlier orbit transform', () => {
           const moon = new Rect()
           const runner = new Runner(100).ease('-').element(moon)
