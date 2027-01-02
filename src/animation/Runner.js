@@ -613,6 +613,19 @@ function mergeTransforms() {
   }
 }
 
+// A matrix has more than one set of affine parameters: full turns are lost and
+// turning by 180 degrees is the same as negating both scales. Choose the set
+// with the rotation closest to the given angle
+function rotateTowards(parameters, angle) {
+  const halfTurns = Math.round((angle - parameters.rotate) / 180)
+  parameters.rotate += halfTurns * 180
+
+  if (halfTurns % 2) {
+    parameters.scaleX *= -1
+    parameters.scaleY *= -1
+  }
+}
+
 export class RunnerArray {
   constructor() {
     this.runners = []
@@ -962,13 +975,13 @@ extend(Runner, {
       }
 
       if (relative && activeMorpher === morpher) {
-        // we have to be careful here not to overwrite the rotation
-        // with the rotate method of Matrix
+        // Keep full turns. The angle cannot just be overwritten, because flips
+        // and skews can have a rotation, too
         if (!isMatrix) {
-          target.rotate = transforms.rotate || 0
+          rotateTowards(target, transforms.rotate || transforms.theta || 0)
         }
-        if (this._isDeclarative && currentAngle) {
-          start.rotate = currentAngle
+        if (this._isDeclarative && currentAngle != null) {
+          rotateTowards(start, currentAngle)
         }
       }
 

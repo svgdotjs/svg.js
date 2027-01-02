@@ -70,11 +70,13 @@ export function proportionalSize(element, width, height, box) {
 
 /**
  * This function adds support for string origins.
- * It searches for an origin in o.origin o.ox and o.originX.
+ * It searches for an origin in o.origin, o.around, o.ox and o.originX.
  * This way, origin: {x: 'center', y: 50} can be passed as well as ox: 'center', oy: 50
  **/
 export function getOrigin(o, element) {
-  const origin = o.origin
+  // Matrices have a method called around, which is not an origin
+  const around = typeof o.around === 'function' ? null : o.around
+  const origin = o.origin ?? around
   // First check if origin is in ox or originX
   let ox = o.ox != null ? o.ox : o.originX != null ? o.originX : 'center'
   let oy = o.oy != null ? o.oy : o.originY != null ? o.originY : 'center'
