@@ -14,6 +14,16 @@ describe('class.js', () => {
         const rect = new Rect()
         expect(rect.classes()).toEqual([])
       })
+
+      it('returns an empty array if the class attribute is blank', () => {
+        expect(new Rect({ class: '' }).classes()).toEqual([])
+        expect(new Rect({ class: '  ' }).classes()).toEqual([])
+      })
+
+      it('returns a class that looks like a number as string', () => {
+        expect(new Rect({ class: '2024' }).classes()).toEqual(['2024'])
+        expect(new Rect({ class: '007' }).classes()).toEqual(['007'])
+      })
     })
 
     describe('hasClass()', () => {
@@ -25,6 +35,11 @@ describe('class.js', () => {
       it('returns false if a class is not present on the element', () => {
         const rect = new Rect({ class: 'myClass myClass2' })
         expect(rect.hasClass('myClass3')).toBe(false)
+      })
+
+      it('finds a class that looks like a number', () => {
+        const rect = new Rect().addClass('2024')
+        expect(rect.hasClass('2024')).toBe(true)
       })
     })
 
@@ -45,6 +60,11 @@ describe('class.js', () => {
         const rect = new Rect({ class: 'myClass myClass2' }).addClass('myClass')
         expect(rect.classes()).toEqual(['myClass', 'myClass2'])
       })
+
+      it('adds a class next to one that looks like a number', () => {
+        const rect = new Rect({ class: '7' }).addClass('myClass')
+        expect(rect.node.getAttribute('class')).toBe('7 myClass')
+      })
     })
 
     describe('removeClass()', () => {
@@ -58,6 +78,14 @@ describe('class.js', () => {
           'myClass2'
         )
         expect(rect.classes()).toEqual(['myClass'])
+      })
+
+      it('leaves no class when the last one is removed', () => {
+        const rect = new Rect({ class: 'myClass' }).removeClass('myClass')
+        expect(rect.classes()).toEqual([])
+        expect(rect.addClass('myClass2').node.getAttribute('class')).toBe(
+          'myClass2'
+        )
       })
 
       it('does nothing if class is not present on the element', () => {

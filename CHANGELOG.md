@@ -19,6 +19,7 @@ The document follows the conventions described in [“Keep a CHANGELOG”](http:
 - skip text nodes and comments in `next()`, `prev()`, `forward()` and `backward()`. Moving a `tspan` past another `tspan` also crosses any text between them, which can change the displayed text ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))
 - include `undefined` in the TypeScript return types of `next()` and `prev()` when there is no sibling element ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))
 - avoid throwing when accessing or moving past an imported `<svg>` in a detached group or document fragment without a root SVG ([#1365](https://github.com/svgdotjs/svg.js/pull/1365))
+- keep classes that look like a number, e.g. `2024`, as strings in `classes()`, so `hasClass()`, `addClass()`, `removeClass()` and `toggleClass()` do not throw, and return an empty array after the last class is removed
 
 ## [3.2.13]
 

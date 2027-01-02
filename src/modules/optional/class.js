@@ -3,8 +3,9 @@ import { registerMethods } from '../../utils/methods.js'
 
 // Return array of classes on the node
 export function classes() {
-  const attr = this.attr('class')
-  return attr == null ? [] : attr.trim().split(delimiter)
+  // attr() would convert a class like "2024" to a number
+  const attr = (this.node.getAttribute('class') || '').trim()
+  return attr ? attr.split(delimiter) : []
 }
 
 // Return true if class exists on the node, false otherwise
